@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOEIC Part 5 전·접·부 무한 양치기 마스터</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              850: '#172033',
+              950: '#0a0f1c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #0a0f1c;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar for clean dark UI */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .blank-slot {
+      display: inline-block;
+      min-width: 110px;
+      border-bottom: 2.5px solid #38bdf8;
+      text-align: center;
+      padding: 0 10px;
+      margin: 0 4px;
+      color: #38bdf8;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .blank-slot.answered-correct {
+      border-bottom-color: #10b981;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+      border-radius: 6px 6px 0 0;
+    }
+    .blank-slot.answered-wrong {
+      border-bottom-color: #f43f5e;
+      color: #fb7185;
+      background: rgba(244, 63, 94, 0.12);
+      border-radius: 6px 6px 0 0;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-reveal {
+      animation: fadeSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Top Navigation & HUD Dashboard -->
+  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center font-extrabold text-white shadow-lg shadow-sky-500/20 text-sm">
+            P5
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-bold text-sm sm:text-base tracking-tight text-white">전·접·부 무한 양치기</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                코퍼스 55회 + PDF 핵심완벽반영
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 hidden sm:block">전치사 60% · 접속사 30% · 상관/소거함정 10% 동적 생성 엔진</p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Cheat Sheet & Reset -->
+        <div class="flex items-center gap-2">
+          <!-- Time Attack Toggle -->
+          <button id="btn-time-attack" onclick="toggleTimeAttack()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-800 transition cursor-pointer" title="문항당 15초 실전 타이머">
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span id="time-attack-label">15초 타임어택 OFF</span>
+          </button>
+
+          <!-- PDF Cheat Sheet Trigger -->
+          <button onclick="openCheatsheet()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/25 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>PDF 핵심 암기표</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats Bar -->
+      <div class="grid grid-cols-4 gap-2 mt-3 pt-2.5 border-t border-slate-800/80 text-center sm:text-left">
+        <div class="bg-slate-850/90 border border-slate-800 rounded-xl px-3 py-1.5 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+          <span class="text-[11px] text-slate-400 font-medium">누적 풀이</span>
+          <span id="stat-total" class="text-sm sm:text-base font-extrabold text-white">0문제</span>
+        </div>
+        <div class="bg-slate-850/90 border border-slate-800 rounded-xl px-3 py-1.5 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+          <span class="text-[11px] text-slate-400 font-medium">정답률</span>
+          <span id="stat-accuracy" class="text-sm sm:text-base font-extrabold text-sky-400">0%</span>
+        </div>
+        <div class="bg-slate-850/90 border border-slate-800 rounded-xl px-3 py-1.5 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+          <span class="text-[11px] text-slate-400 font-medium">연속 정답</span>
+          <span id="stat-streak" class="text-sm sm:text-base font-extrabold text-emerald-400">0연승</span>
+        </div>
+        <div class="bg-slate-850/90 border border-slate-800 rounded-xl px-3 py-1.5 flex flex-col sm:flex-row sm:items-center sm:justify-between overflow-hidden">
+          <span class="text-[11px] text-slate-400 font-medium shrink-0">취약 영역</span>
+          <span id="stat-weakness" class="text-xs sm:text-sm font-bold text-amber-400 truncate">데이터 수집중</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4">
+
+    <!-- Mode Selector Tabs -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-1.5 bg-slate-900 p-1.5 rounded-2xl border border-slate-800 w-full sm:w-auto">
+        <button onclick="setMode('mixed')" id="mode-mixed" class="mode-btn flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-sky-600 text-white shadow">
+          실전 혼합 <span class="opacity-80 font-normal text-[11px] hidden md:inline">(전60·접30·함정10)</span>
+        </button>
+        <button onclick="setMode('prep')" id="mode-prep" class="mode-btn flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+          전치사 집중
+        </button>
+        <button onclick="setMode('conj')" id="mode-conj" class="mode-btn flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+          접속사·5대규칙
+        </button>
+        <button onclick="setMode('wrong')" id="mode-wrong" class="mode-btn flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5">
+          <span>오답 집중</span>
+          <span id="wrong-count-badge" class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-400 border border-rose-500/30">0</span>
+        </button>
+      </div>
+
+      <!-- Keyboard Shortcut Hint & Reset -->
+      <div class="flex items-center gap-3 text-xs text-slate-400 ml-auto">
+        <span class="hidden md:inline-flex items-center gap-1">
+          단축키: <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300 font-mono">1~4</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300 font-mono">A~D</kbd> 선택 · <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300 font-mono">Space / Enter</kbd> 다음 문제
+        </span>
+        <button onclick="confirmResetStats()" class="text-slate-500 hover:text-rose-400 underline underline-offset-2 transition cursor-pointer">
+          기록 초기화
+        </button>
+      </div>
+    </div>
+
+    <!-- Custom Inline Confirmation Banner (No window.confirm used) -->
+    <div id="reset-confirm-bar" class="hidden bg-rose-950/60 border border-rose-500/40 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 animate-reveal">
+      <p class="text-xs sm:text-sm text-rose-200 font-medium">누적 풀이 통계와 오답 노트를 모두 초기화할까요?</p>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="executeResetStats()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">초기화 실행</button>
+        <button onclick="cancelResetStats()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">취소</button>
+      </div>
+    </div>
+
+    <!-- Timer Progress Bar (Visible when Time Attack is ON) -->
+    <div id="timer-container" class="hidden w-full bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-800">
+      <div id="timer-bar" class="bg-amber-400 h-full transition-all duration-100 ease-linear" style="width: 100%"></div>
+    </div>
+
+    <!-- Question Card -->
+    <section class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xl relative overflow-hidden">
+      <!-- Top Metadata Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+        <div class="flex items-center gap-2">
+          <span id="q-number" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-mono text-xs font-bold border border-slate-700">
+            Q #1
+          </span>
+          <span id="q-category-tag" class="px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-300 text-xs font-semibold border border-sky-500/20">
+            전치사 · 시간/기간
+          </span>
+          <span id="q-wrong-replay-tag" class="hidden px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-xs font-bold border border-rose-500/30">
+            오답 복습 문항
+          </span>
+        </div>
+        <div id="timer-text" class="hidden font-mono text-xs font-bold text-amber-400">
+          15.0s
+        </div>
+      </div>
+
+      <!-- English Sentence Prompt -->
+      <div class="my-4 sm:my-6">
+        <p id="q-sentence" class="text-lg sm:text-2xl font-semibold leading-relaxed sm:leading-loose text-slate-100 tracking-normal">
+          Loading question...
+        </p>
+      </div>
+
+      <!-- 4 Options Grid -->
+      <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+        <!-- Dynamically populated A, B, C, D buttons -->
+      </div>
+    </section>
+
+    <!-- Instant Diagnostic Explanation Panel -->
+    <section id="explanation-panel" class="hidden bg-slate-900/95 border border-slate-700/80 rounded-3xl p-5 sm:p-7 shadow-2xl animate-reveal">
+      <!-- Result Header + Next Button -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+        <div class="flex items-start sm:items-center gap-3">
+          <div id="result-icon" class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 font-extrabold text-lg">
+            ✓
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="result-title" class="text-base sm:text-lg font-extrabold text-emerald-400">정답입니다!</h2>
+              <span id="freq-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                고빈도 기출
+              </span>
+            </div>
+            <p id="structure-rule" class="text-xs sm:text-sm text-slate-300 font-medium mt-0.5">
+              [구조 분석] 빈칸 뒤 명사구 → 전치사 자리
+            </p>
+          </div>
+        </div>
+
+        <button id="btn-next-question" onclick="nextQuestion()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-sky-500/25 transition flex items-center justify-center gap-2 cursor-pointer shrink-0">
+          <span>다음 문제 풀기</span>
+          <span class="text-xs font-mono opacity-80 bg-slate-950/15 px-1.5 py-0.5 rounded">Enter</span>
+        </button>
+      </div>
+
+      <!-- Korean Translation & Core Point -->
+      <div class="mt-4 bg-slate-850/90 border border-slate-800 rounded-2xl p-4">
+        <div class="text-xs font-bold text-slate-400 mb-1">문장 해석 및 핵심 출제 포인트</div>
+        <p id="q-translation" class="text-sm sm:text-base text-slate-200 font-medium mb-2"></p>
+        <p id="q-core-point" class="text-xs sm:text-sm text-sky-300 leading-relaxed"></p>
+      </div>
+
+      <!-- Detailed A / B / C / D Option Breakdown -->
+      <div class="mt-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">선지별 정·오답 소거 분석 (A / B / C / D)</h3>
+        <div id="options-breakdown" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PDF Core Cheat Sheet Slide-over / Modal -->
+  <div id="cheatsheet-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-reveal">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 bg-slate-850 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+            <span>📘 PDF 핵심 암기표 & 코퍼스 빈도 데이터</span>
+          </h2>
+          <p class="text-xs text-slate-400">전치사·접속사 용법, 5대 문법 자리 규칙, 파트 5 보기 전용 소거 함정 총정리</p>
+        </div>
+        <button onclick="closeCheatsheet()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Search & Tab Controls -->
+      <div class="px-5 py-3 bg-slate-900 border-b border-slate-800 flex flex-col sm:flex-row gap-2.5">
+        <div class="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <button onclick="switchSheetTab('prep')" id="sheet-tab-prep" class="sheet-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white whitespace-nowrap cursor-pointer">1. 전치사 용법별 정리</button>
+          <button onclick="switchSheetTab('conj')" id="sheet-tab-conj" class="sheet-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap cursor-pointer">2. 접속사 & 5대 자리 규칙</button>
+          <button onclick="switchSheetTab('trap')" id="sheet-tab-trap" class="sheet-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap cursor-pointer">3. 빈도 요약 & 소거 함정</button>
+        </div>
+        <div class="relative flex-1 sm:max-w-xs ml-auto">
+          <input id="sheet-search" type="text" oninput="renderCheatsheetContent()" placeholder="단어 또는 뜻 검색 (예: within, until, 반면에)..." class="w-full bg-slate-850 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+        </div>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div id="cheatsheet-body" class="p-5 overflow-y-auto space-y-5 text-sm">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. LEXICON & CORPUS METADATA DATABASE
+ *    Based strictly on user's PDF notes + 6-book 55-test corpus frequency data.
+ * ============================================================================
+ */
+const LEXICON = {
+  // --- PREPOSITIONS (시간/시점/기간) ---
+  "at": { pos: "전치사", sub: "시간/장소", mean: "~에 (시각/하루 미만, 구체적 장소/행사)", freq: "고빈도 정답 9회 (보기 27)", note: "시각(at 9:00), 하루 미만 시점, 특정 지점(at the front desk) 및 행사(at the banquet)" },
+  "on": { pos: "전치사", sub: "시간/장소/주제", mean: "~에 (요일/날짜/하루, 표면, 주제, 기준)", freq: "고빈도 정답 7회 (보기 24)", note: "요일·날짜(on Monday, on May 1), 표면 위, 주제(on safety rules), 기준(on a monthly basis)" },
+  "in": { pos: "전치사", sub: "시간/장소/방식", mean: "~에 / ~후에 (달/연도/하루 이상, 내부, 분야)", freq: "고빈도 정답 7회 (보기 19)", note: "월·연도·계절(in June), 경과(~후에), 넓은 지역/내부, 분야(in the sales team)" },
+  "by": { pos: "전치사", sub: "시점(완료)/수단/행위자", mean: "~까지 (완료 기한), ~에 의해, ~로 (수단)", freq: "고빈도 정답 10회 (보기 27)", note: "동작의 완료 기한(submit/complete by Tuesday). 수동태 행위자, 교통·결제 수단" },
+  "until": { pos: "전치사·접속사", sub: "시점(지속)", mean: "~까지 계속 (상태·동작의 지속)", freq: "전치사 7회 / 접속사 4회 (보기 30)", note: "상태의 지속(open/remain/continue until Friday). 완료 기한이면 by 사용" },
+  "for": { pos: "전치사", sub: "기간/대상/이유/목적", mean: "~동안 (숫자+단위기간), ~을 위해, ~에 대한", freq: "최고빈도 정답 17회 (보기 39)", note: "구체적 수치 기간(for six years), 적용 대상(rules for), 이유(awarded for)" },
+  "during": { pos: "전치사", sub: "기간", mean: "~하는 동안 (특정 기간 명사 앞)", freq: "고빈도 정답 15회 (보기 31)", note: "사건·특정 기간 명사(during the holidays / construction / conference). 절 불가" },
+  "within": { pos: "전치사", sub: "기간/범위 이내", mean: "~이내에 (기간·거리·예산 범위 안)", freq: "고빈도 정답 12회 (보기 23)", note: "기간 이내(within three days) 및 한도 범위(within the budget)" },
+  "over": { pos: "전치사", sub: "기간/주제/초과", mean: "~내내, ~을 두고, ~이상(초과)", freq: "고빈도 정답 9회 (보기 28)", note: "기간 내내(over the winter months), 논쟁 주제(argued over), 수치 초과(over a month)" },
+  "throughout": { pos: "전치사", sub: "기간/공간 전역", mean: "~내내, ~전역에", freq: "고빈도 정답 4회 (보기 11)", note: "시간 전체(throughout the year) 및 공간 전체(throughout the facility)" },
+  "before": { pos: "전치사·접속사", sub: "시점(선후)", mean: "~전에", freq: "전치사 10회 / 접속사 3회 (보기 19)", note: "명사구와 절(S+V) 모두 취할 수 있는 겸용어" },
+  "after": { pos: "전치사·접속사", sub: "시점(선후)", mean: "~후에", freq: "전치사 8회 / 접속사 5회 (보기 22)", note: "명사구와 절(S+V) 모두 취할 수 있는 겸용어" },
+  "prior to": { pos: "전치사", sub: "시점(선후)", mean: "~에 앞서 (= before)", freq: "고빈도 정답 2회 (보기 10)", note: "전치사구로 뒤에 반드시 명사(구)/동명사가 옴 (prior to the launch)" },
+  "ahead of": { pos: "전치사", sub: "시점/위치", mean: "~보다 앞서 (시간·공간)", freq: "보기 전용 2회 (PDF 핵심)", note: "성수기나 마감에 앞서(ahead of the busy season / schedule)" },
+  "following": { pos: "전치사", sub: "시점(직후)", mean: "~직후에, ~에 이어", freq: "고빈도 정답 1회 (보기 13)", note: "분사형 전치사로 뒤에 명사구(following the review / ceremony)" },
+  "subsequent to": { pos: "전치사", sub: "시점(이후)", mean: "~이후에 (= after)", freq: "PDF 핵심 전치사", note: "격식체 전치사구로 뒤에 명사구(subsequent to the merger)" },
+  "upon": { pos: "전치사", sub: "시점(동시/직후)", mean: "~하자마자, ~위에 (= on)", freq: "고빈도 정답 3회 (보기 9)", note: "upon arrival / upon request / upon completion 등 명사구 결합 빈출" },
+  "as of": { pos: "전치사", sub: "시점(기준일)", mean: "~일자로, ~부로", freq: "보기 전용 1회 (PDF 핵심)", note: "특정 날짜·시점 효력 발생(as of May 1 / next Monday)" },
+  "effective": { pos: "전치사", sub: "시점(시행일)", mean: "~부로 (시행)", freq: "보기 전용 8회 (PDF 핵심)", note: "시행 날짜·요일 앞 전치사적 용법(effective next Monday / immediately)" },
+  "pending": { pos: "전치사", sub: "시점(미결)", mean: "~이 날 때까지, ~을 기다리는 동안", freq: "보기 전용 1회 (PDF 핵심)", note: "최종 승인/검토 전까지(pending final approval / investigation)" },
+  "since": { pos: "전치사·접속사", sub: "시점/이유", mean: "(전)~이래로 / (접)~이래로, ~이므로", freq: "전치사 2회 / 접속사 4회 (보기 32)", note: "전치사일 땐 '과거 시점 이래로 계속(완료시제 호응)', 접속사일 땐 이유 뜻도 가능" },
+
+  // --- PREPOSITIONS (장소/위치/방향) ---
+  "across": { pos: "전치사", sub: "장소/방향", mean: "~을 가로질러, ~전역에", freq: "고빈도 정답 2회 (보기 11)", note: "지역 전역(across the region/country) 또는 도로·강을 가로질러" },
+  "along": { pos: "전치사", sub: "위치/방향", mean: "~을 따라 (선 형태의 길·해안)", freq: "고빈도 정답 3회 (보기 18)", note: "길·강·해안선 등 선(line)을 따라(along the road / coast)" },
+  "through": { pos: "전치사", sub: "방향/매체/기간", mean: "~을 통과하여, ~을 통해(수단), ~내내", freq: "고빈도 정답 4회 (보기 11)", note: "공간 통과(through the side door), 수단/매체(through our website), 기간" },
+  "opposite": { pos: "전치사", sub: "위치", mean: "~의 맞은편에 (= across from)", freq: "저빈도 정답 1회 (보기 5)", note: "단독 전치사로 바로 명사 목적어 취함(opposite the station)" },
+  "across from": { pos: "전치사", sub: "위치", mean: "~의 맞은편에", freq: "보기 전용 1회 (PDF 핵심)", note: "두 단어 전치사구(across from the pharmacy)" },
+  "adjacent to": { pos: "전치사", sub: "위치", mean: "~에 인접한", freq: "저빈도 정답 1회 (보기 1)", note: "장소 명사 앞(adjacent to the lobby / parking lot)" },
+  "next to": { pos: "전치사", sub: "위치", mean: "~옆에 (= beside)", freq: "저빈도 정답 1회 (보기 1)", note: "위치 표현(next to the entrance)" },
+  "beside": { pos: "전치사", sub: "위치", mean: "~옆에", freq: "보기 전용 12회 (주의: besides와 구분)", note: "s가 없으면 '~옆에(위치)', s가 붙은 besides는 '~외에도(부가)'" },
+  "between": { pos: "전치사", sub: "위치/관계", mean: "~(둘) 사이에", freq: "고빈도 정답 6회 (보기 27)", note: "두 대상/지점 사이(between A and B, between two tasks)" },
+  "among": { pos: "전치사", sub: "위치/범위", mean: "~(셋 이상) 사이에, ~중 하나", freq: "고빈도 정답 5회 (보기 24)", note: "복수 명사(3개 이상) 사이(among students / among the best results)" },
+  "beyond": { pos: "전치사", sub: "위치/한계", mean: "~너머에, ~을 넘어서(한계·범위)", freq: "고빈도 정답 2회 (보기 10)", note: "경계 너머(beyond the city limits) 또는 기대·통제 범위 초과(beyond expectations)" },
+  "into": { pos: "전치사", sub: "방향", mean: "~안으로", freq: "고빈도 정답 1회 (보기 15)", note: "외부에서 내부로의 이동(moved into the new office)" },
+  "toward": { pos: "전치사", sub: "방향", mean: "~쪽으로", freq: "고빈도 정답 1회 (보기 12)", note: "방향성(toward the exit)" },
+
+  // --- PREPOSITIONS (이유/양보/제외/부가/기타) ---
+  "because of": { pos: "전치사", sub: "이유", mean: "~때문에 (+ 명사구)", freq: "고빈도 정답 8회 (보기 13)", note: "전치사구이므로 뒤에 절(S+V)이 오면 오답(because 사용)" },
+  "due to": { pos: "전치사", sub: "이유", mean: "~때문에 (+ 명사구)", freq: "고빈도 정답 3회 (보기 7)", note: "원인·이유 전치사구(late due to traffic / inclement weather)" },
+  "owing to": { pos: "전치사", sub: "이유", mean: "~때문에 (+ 명사구)", freq: "저빈도 정답 2회 (보기 4)", note: "because of / due to와 동의어 전치사구" },
+  "on account of": { pos: "전치사", sub: "이유", mean: "~때문에 (+ 명사구)", freq: "PDF 핵심 전치사", note: "이유 전치사구(closed on account of repairs)" },
+  "thanks to": { pos: "전치사", sub: "이유", mean: "~덕분에 (+ 명사구)", freq: "저빈도 정답 1회 (보기 1)", note: "긍정적 원인을 나타내는 전치사구(thanks to your help)" },
+  "as a result of": { pos: "전치사", sub: "이유", mean: "~의 결과로 (+ 명사구)", freq: "PDF 핵심 전치사", note: "접속부사 as a result와 달리 of가 있어 뒤에 명사구 결합" },
+  "despite": { pos: "전치사", sub: "양보", mean: "~에도 불구하고 (+ 명사구)", freq: "고빈도 정답 8회 (보기 22)", note: "전치사이므로 뒤에 명사구만 가능(절이 오면 although/even though)" },
+  "in spite of": { pos: "전치사", sub: "양보", mean: "~에도 불구하고 (+ 명사구)", freq: "저빈도 정답 1회 (보기 6)", note: "despite와 100% 동일 용법의 3단어 전치사구" },
+  "notwithstanding": { pos: "전치사", sub: "양보", mean: "~에도 불구하고 (+ 명사구)", freq: "PDF 핵심 전치사", note: "격식체 양보 전치사(notwithstanding the short notice)" },
+  "except": { pos: "전치사", sub: "제외", mean: "~을 제외하고", freq: "고빈도 정답 1회 (보기 19)", note: "제외 전치사(every day except Sunday)" },
+  "except for": { pos: "전치사", sub: "제외", mean: "~을 제외하고", freq: "보기 전용 8회 (PDF 핵심)", note: "명사구 앞 제외 표현(except for the top floor)" },
+  "excluding": { pos: "전치사", sub: "제외", mean: "~을 제외하고 (반대: including)", freq: "보기 전용 1회 (PDF 핵심)", note: "분사형 전치사(excluding weekend hours)" },
+  "barring": { pos: "전치사", sub: "제외/조건", mean: "~이 없다면, ~을 제외하고", freq: "PDF 핵심 전치사", note: "돌발 변수 제외(barring any unforeseen delays)" },
+  "other than": { pos: "전치사", sub: "제외", mean: "~외에는", freq: "보기 전용 2회 (PDF 핵심)", note: "부정문·의문문 등과 자주 쓰이는 제외 전치사구" },
+  "in addition to": { pos: "전치사", sub: "부가", mean: "~에 더하여, ~뿐만 아니라 (+ 명사구)", freq: "저빈도 정답 2회 (보기 7)", note: "접속부사 in addition과 달리 to가 있어 뒤에 명사구·동명사가 옴" },
+  "besides": { pos: "전치사", sub: "부가", mean: "~외에도 (+ 명사구)", freq: "고빈도 정답 2회 (보기 14)", note: "부가 전치사(besides the main fee). beside(~옆에)와 구분" },
+  "aside from": { pos: "전치사", sub: "부가/제외", mean: "~을 제외하면, ~외에도", freq: "보기 전용 1회 (PDF 핵심)", note: "문맥에 따라 제외 또는 부가 의미(aside from one small delay)" },
+  "apart from": { pos: "전치사", sub: "부가/제외", mean: "~을 빼면, ~외에도", freq: "보기 전용 1회 (PDF 핵심)", note: "aside from과 동일 용법 전치사구" },
+  "along with": { pos: "전치사", sub: "동반/부가", mean: "~와 함께 (+ 명사구)", freq: "저빈도 정답 1회 (보기 4)", note: "수일치 주의: A along with B에서 동사는 A에 일치" },
+  "including": { pos: "전치사", sub: "포함", mean: "~을 포함하여 (+ 명사구)", freq: "고빈도 정답 2회 (보기 8)", note: "포함 전치사(five staff including me)" },
+  "instead of": { pos: "전치사", sub: "대체", mean: "~대신에 (+ 명사구/동명사)", freq: "고빈도 정답 2회 (보기 13)", note: "접속부사 instead는 단독 부사, 명사구 앞에는 반드시 instead of" },
+  "in place of": { pos: "전치사", sub: "대체", mean: "~을 대신해서 (+ 명사구)", freq: "PDF 핵심 전치사", note: "instead of와 동의어(in place of the old form)" },
+  "regarding": { pos: "전치사", sub: "관련/주제", mean: "~에 관하여 (= concerning)", freq: "고빈도 정답 4회 (보기 10)", note: "비즈니스 이메일·공지 빈출 전치사(questions regarding the bill)" },
+  "concerning": { pos: "전치사", sub: "관련/주제", mean: "~에 관한 (= regarding)", freq: "보기 전용 1회 (PDF 핵심)", note: "분사형 전치사(concerning the revised terms)" },
+  "pertaining to": { pos: "전치사", sub: "관련/주제", mean: "~에 관한 (= regarding)", freq: "PDF 핵심 전치사", note: "records pertaining to the sale 등 공식 문서 빈출" },
+  "with regard to": { pos: "전치사", sub: "관련/주제", mean: "~에 관하여", freq: "PDF 핵심 전치사", note: "in regard to / with respect to와 동일 용법" },
+  "according to": { pos: "전치사", sub: "근거/출처", mean: "~에 따르면 (+ 출처/보고서)", freq: "고빈도 정답 3회 (보기 8)", note: "정보의 출처(according to the report / survey)" },
+  "in accordance with": { pos: "전치사", sub: "일치/준수", mean: "~에 따라, ~와 일치하여 (+ 규정/법)", freq: "PDF 핵심 전치사", note: "규정·지침 준수(in accordance with company policy)" },
+  "given": { pos: "전치사", sub: "고려", mean: "~을 고려하면 (= considering)", freq: "저빈도 정답 1회 (보기 3)", note: "분사형 전치사로 뒤에 명사구(given the short notice)" },
+  "considering": { pos: "전치사", sub: "고려", mean: "~을 고려하면 (+ 명사구)", freq: "보기 전용 8회 (PDF 핵심)", note: "given / in light of와 유사 의미 전치사" },
+  "in light of": { pos: "전치사", sub: "고려", mean: "~에 비추어, ~을 고려하여 (+ 명사구)", freq: "저빈도 정답 1회 (보기 1)", note: "결과나 상황을 고려할 때(in light of the recent results)" },
+  "regardless of": { pos: "전치사", sub: "무관", mean: "~와 상관없이 (+ 명사구)", freq: "PDF 핵심 전치사", note: "뒤에 명사구 또는 명사절(whether/what절)이 올 수 있음" },
+  "depending on": { pos: "전치사", sub: "의존/조건", mean: "~에 따라 (+ 명사구)", freq: "보기 전용 1회 (PDF 핵심)", note: "상황에 따른 변동(depending on the season / availability)" },
+  "on behalf of": { pos: "전치사", sub: "대표/대신", mean: "~을 대표하여, ~을 대신하여", freq: "보기 전용 1회 (PDF 핵심)", note: "사람·조직 앞(on behalf of the whole team)" },
+  "as": { pos: "전치사·접속사", sub: "자격 / 이유·시간", mean: "(전)~로서 (자격) / (접)~이므로, ~할 때", freq: "전치사 1회 / 접속사 2회 (보기 18)", note: "전치사일 때는 자격·역할(works as a guide)" },
+  "unlike": { pos: "전치사", sub: "대조", mean: "~와 달리 (+ 명사구)", freq: "저빈도 정답 1회 (보기 3)", note: "비교 대조 전치사(unlike last year)" },
+  "rather than": { pos: "전치사", sub: "선택/대조", mean: "~보다는", freq: "고빈도 정답 3회 (보기 11)", note: "병렬 구조 및 전치사적 용법(walk rather than drive)" },
+  "such as": { pos: "전치사", sub: "예시", mean: "~와 같은 (예시 나열)", freq: "고빈도 정답 3회 (보기 10)", note: "구체적 예시 제시(tools such as hammers)" },
+  "without": { pos: "전치사", sub: "결여", mean: "~없이", freq: "보기 전용 11회", note: "without a valid badge / without prior notice" },
+  "under": { pos: "전치사", sub: "위치/지휘/조건", mean: "~아래에, ~의 지휘로, ~하에", freq: "고빈도 정답 2회 (보기 9)", note: "under the new manager / under warranty / under construction" },
+  "with": { pos: "전치사", sub: "동반/수단", mean: "~와 함께, ~을 가진, ~으로(수단)", freq: "고빈도 정답 7회 (보기 21)", note: "동반·소유·수단·방식(with great care)" },
+  "from": { pos: "전치사", sub: "기점/출처", mean: "~로부터, ~에서", freq: "고빈도 정답 7회 (보기 20)", note: "출발점·출처(imported from Italy, from A to B)" },
+
+  // --- CONJUNCTIONS (부사절: 시간/조건/이유/양보/목적) ---
+  "while": { pos: "접속사(부사절)", sub: "시간/대조", mean: "~하는 동안 (동시), ~인 반면에 (대조)", freq: "접속사 최고빈도 정답 8회 (보기 25)", note: "뒤에 절(S+V)이 옴. 명사구만 오면 during 사용" },
+  "when": { pos: "접속사(부사절/명사절)", sub: "시간/관계부사", mean: "~할 때", freq: "고빈도 정답 5회 (보기 24)", note: "시간 부사절에서는 미래 대신 현재시제 사용" },
+  "whenever": { pos: "접속사(부사절)", sub: "시간/복합관계부사", mean: "~할 때마다 (= every time)", freq: "고빈도 정답 6회 (보기 17)", note: "반복되는 시점(whenever you arrive / need help)" },
+  "once": { pos: "접속사(부사절)", sub: "시간/조건", mean: "일단 ~하고 나면", freq: "고빈도 정답 4회 (보기 13)", note: "선행 동작 완료 후 후행 동작 발생(once the review is done)" },
+  "as soon as": { pos: "접속사(부사절)", sub: "시간", mean: "~하자마자", freq: "고빈도 정답 4회 (보기 7)", note: "시간 부사절이므로 미래 사건도 현재시제(as soon as it opens)" },
+  "by the time": { pos: "접속사(부사절)", sub: "시간", mean: "~할 때쯤이면", freq: "PDF 핵심 접속사", note: "시점 완료 기준 절 연결(by the time the doors open)" },
+  "if": { pos: "접속사(부사절/명사절)", sub: "조건", mean: "만약 ~라면 / (동사 목적어절) ~인지 아닌지", freq: "접속사 최고빈도 정답 8회 (보기 19)", note: "조건 부사절 내 will 불가. 주어·전치사 뒤 명사절은 if 불가(whether만 가능)" },
+  "unless": { pos: "접속사(부사절)", sub: "조건(부정)", mean: "~하지 않는 한 (= if not)", freq: "고빈도 정답 1회 (보기 15)", note: "자체에 부정(not)이 포함되어 있으므로 절 안에 중복 부정 주의" },
+  "provided that": { pos: "접속사(부사절)", sub: "조건", mean: "~라는 조건이면 (= if)", freq: "저빈도 정답 1회 (보기 4)", note: "providing (that)과 동일 용법 조건 접속사" },
+  "assuming that": { pos: "접속사(부사절)", sub: "조건/가정", mean: "~라고 가정하면", freq: "PDF 핵심 접속사", note: "조건·가정 부사절 접속사(that 생략 가능)" },
+  "as long as": { pos: "접속사(부사절)", sub: "조건/기간", mean: "~하는 한", freq: "고빈도 정답 3회 (보기 9)", note: "조건·기간 유지(as long as it lasts / you follow the rules)" },
+  "in case": { pos: "접속사(부사절)", sub: "조건/대비", mean: "~할 경우에 대비해", freq: "고빈도 정답 2회 (보기 10)", note: "뒤에 절(S+V)이 옴. 명사구만 오면 in case of 사용" },
+  "in the event that": { pos: "접속사(부사절)", sub: "조건/대비", mean: "~할 경우에 (= in case)", freq: "PDF 핵심 접속사", note: "명사구만 오면 in the event of, 절이 오면 in the event that" },
+  "only if": { pos: "접속사(부사절)", sub: "조건", mean: "오직 ~인 경우에만", freq: "저빈도 정답 1회 (보기 3)", note: "제한적 조건 부사절 접속사" },
+  "because": { pos: "접속사(부사절)", sub: "이유", mean: "~때문에 (+ 절)", freq: "고빈도 정답 7회 (보기 21)", note: "뒤에 반드시 주어+동사(절). 명사구면 because of" },
+  "now that": { pos: "접속사(부사절)", sub: "이유", mean: "이제 ~이므로 (= since)", freq: "저빈도 정답 2회 (보기 6)", note: "현재 변화된 상황의 이유(now that the site is open)" },
+  "in that": { pos: "접속사(부사절)", sub: "이유/근거", mean: "~라는 점에서", freq: "PDF 핵심 접속사", note: "특정 측면의 이유 설명(useful in that it saves time)" },
+  "although": { pos: "접속사(부사절)", sub: "양보", mean: "비록 ~이지만 (+ 절)", freq: "고빈도 정답 6회 (보기 28)", note: "뒤에 절(S+V)이 옴. 명사구면 despite / in spite of" },
+  "even though": { pos: "접속사(부사절)", sub: "양보", mean: "비록 ~이지만 (+ 사실 절)", freq: "고빈도 정답 4회 (보기 14)", note: "although의 강조형 양보 접속사" },
+  "though": { pos: "접속사(부사절)", sub: "양보", mean: "비록 ~이지만 (+ 절)", freq: "저빈도 정답 2회 (보기 7)", note: "although와 동일 용법 양보 접속사" },
+  "even if": { pos: "접속사(부사절)", sub: "양보(가정)", mean: "설령 ~일지라도", freq: "저빈도 정답 1회 (보기 7)", note: "가정적 양보(even if it costs more)" },
+  "whereas": { pos: "접속사(부사절)", sub: "대조", mean: "~인 반면에", freq: "고빈도 정답 1회 (보기 14)", note: "두 절의 내용 대조(whereas sales fell)" },
+  "so that": { pos: "접속사(부사절)", sub: "목적", mean: "~할 수 있도록 (+ S + can/may)", freq: "고빈도 정답 2회 (보기 14)", note: "목적 부사절(so that everyone can see)" },
+  "in order that": { pos: "접속사(부사절)", sub: "목적", mean: "~하기 위해 (+ S + can/may)", freq: "보기 전용 4회 (PDF 핵심)", note: "so that과 동일 용법 목적 부사절 접속사" },
+
+  // --- CONJUNCTIONS (명사절 / 관계사 5대 규칙 / 상관접속사) ---
+  "whether": { pos: "접속사(명사절)", sub: "명사절(규칙5)", mean: "~인지 아닌지 (+ 완전절)", freq: "고빈도 정답 4회 (보기 21)", note: "주어·목적어·보어·전치사 뒤 명사절 모두 가능(whether or not)" },
+  "that": { pos: "접속사(명사절/관계사)", sub: "명사절/관계사", mean: "~라는 것 (+ 완전절) / 관계대명사 (+ 불완전절)", freq: "고빈도 정답 2회 (보기 25)", note: "동사 목적어 명사절(규칙5) 또는 선행사 뒤 관계대명사(규칙1)" },
+  "which": { pos: "관계대명사/의문사", sub: "규칙1(선행사+불완전절)", mean: "~하는 (사물 선행사) / 어느 ~인지", freq: "고빈도 정답 1회 (보기 20)", note: "사물 선행사 뒤 불완전절(규칙1) 또는 선택 의문 명사절" },
+  "who": { pos: "관계대명사", sub: "규칙1(사람선행사+불완전절)", mean: "~하는 (사람 선행사, 주격)", freq: "PDF 5대 자리 규칙 1번", note: "사람 선행사 뒤 주어가 빠진 불완전절 연결" },
+  "whom": { pos: "관계대명사", sub: "규칙1(사람선행사+목적격)", mean: "~하는 (사람 선행사, 목적격/전치사 뒤)", freq: "PDF 5대 자리 규칙 1번", note: "사람 선행사 뒤 목적어가 빠진 절 또는 전치사 바로 뒤" },
+  "whose": { pos: "소유격 관계대명사", sub: "규칙3(선행사+whose+명사)", mean: "~의 (소유격 관계대명사)", freq: "PDF 5대 자리 규칙 3번", note: "앞에 명사(선행사)가 있고, 바로 뒤에 무관사 명사가 이어짐" },
+  "whoever": { pos: "복합관계대명사", sub: "규칙2(선행사없음+불완전절)", mean: "~하는 누구든 (= anyone who)", freq: "고빈도 정답 1회 (보기 10)", note: "선행사 없이 명사절 역할 + 뒤에 주어가 빠진 불완전절" },
+  "whichever": { pos: "복합관계대명사", sub: "규칙2(선행사없음+불완전절)", mean: "~하는 어느 것이든 (= anything which)", freq: "PDF 5대 자리 규칙 2번", note: "선택 범위 내에서 선행사 없이 명사절 역할" },
+  "whatever": { pos: "복합관계대명사", sub: "규칙2(선행사없음+불완전절)", mean: "~하는 무엇이든 (= anything that)", freq: "PDF 5대 자리 규칙 2번", note: "선행사 없이 명사절 역할 + 불완전절" },
+  "what": { pos: "선행사포함 관계사", sub: "규칙2(선행사없음+불완전절)", mean: "~하는 것 (= the thing which)", freq: "PDF 5대 자리 규칙 2번", note: "선행사 없이 명사절 자리 + 주어나 목적어가 빠진 불완전절" },
+  "where": { pos: "관계부사/의문부사", sub: "규칙4(관계부사+완전절)", mean: "~하는 곳(에서) (+ 완전절)", freq: "PDF 5대 자리 규칙 4번", note: "장소 선행사(또는 선행사 생략) 뒤 완전한 절 연결" },
+  "how": { pos: "관계부사/의문부사", sub: "규칙4(선행사없음+완전절)", mean: "어떻게 ~인지, ~하는 방식 (+ 완전절)", freq: "고빈도 정답 1회 (보기 15)", note: "the way와 함께 쓰지 않으며 뒤에 완전한 절 연결" },
+  "however": { pos: "복합관계부사 / 접속부사", sub: "어순주의 / 파트6 연결부사", mean: "(복합부사) 아무리 ~해도 / (접속부사) 그러나", freq: "접속부사 5회 / 복합관계부사 1회 (보기 26)", note: "복합관계부사일 땐 'however + 형용사/부사 + S + V' 어순! 접속부사일 땐 절 연결 불가" },
+  "as well as": { pos: "상관접속사(준등위)", sub: "상관접속사", mean: "~뿐만 아니라 (B as well as A)", freq: "상관접속사 최고빈도 정답 7회 (보기 14)", note: "짝 없이 단독 사용, 동명사도 연결 가능. 주어는 앞 명사(B)에 수일치" },
+  "either": { pos: "상관접속사", sub: "either A or B", mean: "A나 B 둘 중 하나", freq: "고빈도 정답 3회 (보기 25)", note: "뒤에 or와 짝을 이룸(either Monday or Tuesday)" },
+  "both": { pos: "상관접속사", sub: "both A and B", mean: "A와 B 둘 다", freq: "고빈도 정답 3회 (보기 16)", note: "뒤에 and와 짝을 이룸(both cost and time)" },
+  "neither": { pos: "상관접속사", sub: "neither A nor B", mean: "A도 B도 아니다", freq: "고빈도 정답 1회 (보기 9)", note: "뒤에 nor와 짝을 이룸(neither cheap nor fast)" },
+  "not only": { pos: "상관접속사", sub: "not only A but also B", mean: "A뿐만 아니라 B도", freq: "저빈도 정답 2회 (보기 3)", note: "뒤에 but (also)와 짝을 이룸" },
+
+  // --- CONJUNCTIVE ADVERBS (파트 5 소거 함정 / 파트 6 95% 출제) ---
+  "therefore": { pos: "접속부사(부사)", sub: "파트5 소거 함정", mean: "그러므로, 따라서", freq: "파트6 고빈도 5회 (보기 18)", note: "부사이므로 두 절(S+V)을 문법적으로 연결할 수 없음!" },
+  "additionally": { pos: "접속부사(부사)", sub: "파트5 소거 함정", mean: "게다가", freq: "파트6 고빈도 4회 (보기 12)", note: "부사이므로 두 절을 연결하는 접속사 자리에 오답 함정으로 출제" },
+  "in addition": { pos: "접속부사(부사구)", sub: "파트5 소거 함정", mean: "게다가 (전치사: in addition to)", freq: "파트6 고빈도 3회 (보기 16)", note: "to가 없으면 부사구! 명사구 앞이나 절 연결 자리에 오면 오답" },
+  "furthermore": { pos: "접속부사(부사)", sub: "파트5 소거 함정", mean: "더욱이, 게다가", freq: "파트6 고빈도 2회 (보기 8)", note: "부사이므로 절과 절을 연결하지 못함" },
+  "consequently": { pos: "접속부사(부사)", sub: "파트5 소거 함정", mean: "따라서, 그 결과", freq: "파트6 고빈도 1회 (보기 9)", note: "부사이므로 접속사 자리에 오면 즉시 소거" },
+  "instead": { pos: "접속부사(부사)", sub: "보기 전용 소거 함정", mean: "대신에 (전치사: instead of)", freq: "보기 전용 22회 (정답 0회)", note: "파트 5 보기 전용 1위! of가 없으면 부사이므로 명사구 앞·절 연결 불가" },
+  "nevertheless": { pos: "접속부사(부사)", sub: "보기 전용 소거 함정", mean: "그럼에도 불구하고", freq: "보기 전용 15회 (정답 0회)", note: "부사이므로 명사구 앞(despite)이나 절 연결(although) 자리에 오면 즉시 소거" },
+  "for example": { pos: "접속부사(부사구)", sub: "보기 전용 소거 함정", mean: "예를 들어 (전치사: such as)", freq: "보기 전용 14회 (정답 0회)", note: "부사구이므로 명사구 앞 예시 자리(such as)나 절 연결 불가" },
+  "then": { pos: "접속부사(부사)", sub: "보기 전용 소거 함정", mean: "그다음에, 그러면", freq: "보기 전용 14회 (정답 0회)", note: "등위접속사(and/so)와 달리 혼자서 두 절을 연결하지 못하는 부사" },
+  "likewise": { pos: "접속부사(부사)", sub: "보기 전용 소거 함정", mean: "마찬가지로", freq: "보기 전용 13회 (정답 0회)", note: "부사이므로 접속사·전치사 역할 불가" },
+  "otherwise": { pos: "접속부사(부사)", sub: "보기 전용 소거 함정", mean: "그렇지 않으면", freq: "보기 전용 11회 (정답 0회)", note: "부사이므로 조건 접속사(unless) 자리에 오면 즉시 소거" },
+  "after all": { pos: "접속부사(부사구)", sub: "보기 전용 소거 함정", mean: "결국, 어쨌든", freq: "보기 전용 10회 (정답 0회)", note: "부사구이므로 절 연결 불가" },
+  "on the other hand": { pos: "접속부사(부사구)", sub: "보기 전용 소거 함정", mean: "반면에 (접속사: whereas/while)", freq: "보기 전용 6회 (정답 0회)", note: "부사구이므로 두 절을 연결하는 접속사 자리에 오면 오답" }
+};
+
+/**
+ * ============================================================================
+ * 2. COMBINATORIAL QUESTION ENGINE (65+ TEMPLATES WITH DYNAMIC SLOTS)
+ *    Generates thousands of unique, contextually accurate TOEIC Part 5 items.
+ * ============================================================================
+ */
+const QUESTION_TEMPLATES = [
+  // ================= [1. 전치사 - 시간 / 시점 / 기간] =================
+  {
+    id: "prep-time-1",
+    group: "prep",
+    category: "전치사 · 시점 (at / on / in)",
+    slots: {
+      event: ["The annual shareholders' meeting", "The product launch briefing", "The mandatory safety workshop", "The regional sales conference"],
+      time: ["9:30 A.M.", "10:00 A.M. sharp", "2:15 P.M.", "noon"]
+    },
+    build: (s) => `${s.event} will begin promptly _______ ${s.time} in the main auditorium.`,
+    answer: "at",
+    distractors: ["on", "in", "by"],
+    structure: "[빈칸 뒤: 구체적 시각(하루 미만)] → 전치사 at 자리",
+    ko: (s) => `${s.event}은(는) 대강당에서 정각 ${s.time}에 시작될 것입니다.`,
+    point: "시간 전치사 3대 구분: 시각·하루 미만은 at, 요일·날짜(하루)는 on, 월·연도·계절(하루 이상)은 in을 사용합니다."
+  },
+  {
+    id: "prep-time-2",
+    group: "prep",
+    category: "전치사 · 시점 (on vs at vs in)",
+    slots: {
+      subject: ["The updated reimbursement policy", "The new downtown branch", "Our upgraded customer portal", "The revised parking schedule"],
+      date: ["Monday, October 14", "Friday morning", "November 1", "Wednesday afternoon"]
+    },
+    build: (s) => `${s.subject} will officially launch _______ ${s.date}.`,
+    answer: "on",
+    distractors: ["at", "in", "within"],
+    structure: "[빈칸 뒤: 특정 요일/날짜(하루 단위)] → 전치사 on 자리",
+    ko: (s) => `${s.subject}은(는) ${s.date}에 공식적으로 시작될 것입니다.`,
+    point: "구체적인 날짜(November 1)나 요일(Monday, Friday morning) 앞에는 전치사 on이 정답입니다."
+  },
+  {
+    id: "prep-time-3",
+    group: "prep",
+    category: "전치사 · 완료 기한 (by vs until)",
+    slots: {
+      person: ["All department heads", "Grant applicants", "Participating vendors", "Project team members"],
+      doc: ["their finalized budget proposals", "the signed compliance forms", "the quarterly expense reports", "all required tax documents"],
+      deadline: ["next Friday at 5:00 P.M.", "the end of this week", "Thursday afternoon", "May 31"]
+    },
+    build: (s) => `${s.person} must submit ${s.doc} _______ ${s.deadline}.`,
+    answer: "by",
+    distractors: ["until", "for", "during"],
+    structure: "[동작의 완료(submit) + 마감 시점] → 완료 기한 전치사 by",
+    ko: (s) => `${s.person}은(는) ${s.deadline}까지 ${s.doc}을(를) 제출해야 합니다.`,
+    point: "by vs until 핵심 구분: '제출하다(submit)·완료하다(complete)·통보하다(notify)'처럼 특정 시점 이전에 한 번 끝나는 동작의 기한은 by(~까지 완료)를 씁니다."
+  },
+  {
+    id: "prep-time-4",
+    group: "prep",
+    category: "전치사 · 상태 지속 (until vs by)",
+    slots: {
+      place: ["The central library wing", "Customer support phone lines", "The exhibition gallery", "The main cafeteria"],
+      state: ["will remain open", "will stay closed for renovations", "will continue operating", "will be unavailable"],
+      end: ["8:00 P.M. tonight", "next Monday", "the end of the month", "further notice"]
+    },
+    build: (s) => `${s.place} ${s.state} _______ ${s.end}.`,
+    answer: "until",
+    distractors: ["by", "within", "for"],
+    structure: "[상태의 지속(remain open/stay closed) + 종료 시점] → 지속 전치사 until",
+    ko: (s) => `${s.place}은(는) ${s.end}까지 계속 ${s.state.includes('closed') || s.state.includes('unavailable') ? '이용이 중단될' : '운영될'} 것입니다.`,
+    point: "by vs until 핵심 구분: remain, stay, continue, be open처럼 특정 시점까지 상태나 동작이 '계속 이어지는 것'은 until(~까지 계속)이 정답입니다."
+  },
+  {
+    id: "prep-time-5",
+    group: "prep",
+    category: "전치사 · 기간 (for vs during)",
+    slots: {
+      who: ["Ms. Takahashi", "Our senior logistics manager", "Dr. Alvarez", "Mr. Henderson"],
+      role: ["in the international marketing division", "at our Frankfurt headquarters", "as a lead systems architect", "with the quality assurance team"],
+      years: ["more than twelve years", "nearly eight years", "six consecutive years", "over a decade"]
+    },
+    build: (s) => `${s.who} has worked ${s.role} _______ ${s.years}.`,
+    answer: "for",
+    distractors: ["during", "while", "since"],
+    structure: "[빈칸 뒤: 숫자+단위 시간 명사구] → 기간 전치사 for (정답 17회 최다 빈출)",
+    ko: (s) => `${s.who}씨는 ${s.years} 동안 ${s.role}에서 근무해 왔습니다.`,
+    point: "for vs during: 숫자 + 시간 단위(six years, two weeks)가 이어질 때는 for를 사용하며, 사건·특정 기간 명사(the holidays) 앞에는 during을 씁니다."
+  },
+  {
+    id: "prep-time-6",
+    group: "prep",
+    category: "전치사 · 기간 (during vs while vs for)",
+    slots: {
+      action: ["Access to the north parking garage will be restricted", "Temporary shuttle buses will run every ten minutes", "Several online banking features may be unavailable", "Additional seasonal staff will be hired"],
+      period: ["the scheduled system maintenance", "the upcoming holiday season", "the stadium renovation project", "the annual summer festival"]
+    },
+    build: (s) => `${s.action} _______ ${s.period}.`,
+    answer: "during",
+    distractors: ["while", "for", "when"],
+    structure: "[빈칸 뒤: 특정 기간 명사구 (절 아님)] → 기간 전치사 during (정답 15회)",
+    ko: (s) => `${s.period} 동안 ${s.action.toLowerCase()}될 것입니다.`,
+    point: "during은 전치사이므로 뒤에 명사구(the holiday season)가 오고, while은 접속사이므로 뒤에 절(S+V)이 옵니다."
+  },
+  {
+    id: "prep-time-7",
+    group: "prep",
+    category: "전치사 · 기간/범위 이내 (within)",
+    slots: {
+      item: ["All defective merchandise", "Online subscription cancellations", "Reimbursement requests", "Replacement parts"],
+      verb: ["must be returned", "will be processed", "can be submitted", "are shipped"],
+      span: ["fourteen business days", "48 hours", "three working days", "thirty days of purchase"]
+    },
+    build: (s) => `${s.item} ${s.verb} _______ ${s.span}.`,
+    answer: "within",
+    distractors: ["until", "by", "among"],
+    structure: "[빈칸 뒤: 기간 한도(숫자+단위시간 이내)] → 전치사 within (정답 12회)",
+    ko: (s) => `${s.item}은(는) ${s.span} 이내에 처리/반품되어야 합니다.`,
+    point: "within은 '~이내에'라는 뜻으로 'within + 숫자 + 시간 단위(three days)' 또는 'within the budget(예산 범위 안에)' 형태로 토익에서 매우 자주 출제됩니다."
+  },
+  {
+    id: "prep-time-8",
+    group: "prep",
+    category: "전치사 · 기간 내내 (over / throughout)",
+    slots: {
+      metric: ["Online retail sales", "Customer satisfaction ratings", "Production output at the Busan plant", "Subscription renewals"],
+      trend: ["have increased steadily", "remained remarkably stable", "exceeded initial forecasts", "grew by 18 percent"],
+      span: ["the past two quarters", "the winter months", "the last fiscal year", "the entire decade"]
+    },
+    build: (s) => `${s.metric} ${s.trend} _______ ${s.span}.`,
+    answer: "over",
+    distractors: ["at", "until", "upon"],
+    structure: "[현재완료/과거 지속 추세 + 기간 명사구] → '~내내' 전치사 over",
+    ko: (s) => `${s.metric}은(는) ${s.span} 내내 꾸준히 증가/유지되었습니다.`,
+    point: "over는 기간 명사구(the past two quarters, the winter months) 앞에서 '그 기간 내내, ~에 걸쳐'라는 의미로 완료시제와 자주 어울립니다."
+  },
+  {
+    id: "prep-time-9",
+    group: "prep",
+    category: "전치사 · 시점 직후/동시 (upon)",
+    slots: {
+      who: ["Visiting contractors", "All conference attendees", "Newly hired associates", "International guests"],
+      action: ["must check in at the security desk", "will receive a welcome packet", "are required to present photo identification", "should register at the lobby kiosk"],
+      trigger: ["arrival at the facility", "request from a supervisor", "completion of the orientation", "receipt of the confirmation e-mail"]
+    },
+    build: (s) => `${s.who} ${s.action} _______ ${s.trigger}.`,
+    answer: "upon",
+    distractors: ["until", "since", "among"],
+    structure: "[빈칸 뒤: 동작 명사(arrival/request/completion)] → '~하자마자' 전치사 upon",
+    ko: (s) => `${s.who}은(는) ${s.trigger} 하자마자 안내 데스크에서 확인 절차를 밟아야 합니다.`,
+    point: "upon + 명사(구)(upon arrival, upon request, upon receipt)는 '~하자마자'라는 뜻의 토익 고빈도 필수 숙어입니다."
+  },
+  {
+    id: "prep-time-10",
+    group: "prep",
+    category: "전치사 · 선후/시행일 (prior to / as of / effective)",
+    slots: {
+      who: ["Passengers", "All employees", "Registered participants", "Suppliers"],
+      action: ["must obtain written authorization", "should review the safety guidelines", "are advised to back up their files", "must confirm their attendance"],
+      event: ["the scheduled departure", "the system upgrade", "the contract signing", "the product launch"]
+    },
+    build: (s) => `${s.who} ${s.action} _______ ${s.event}.`,
+    answer: "prior to",
+    distractors: ["as of", "pending", "instead"],
+    structure: "[빈칸 뒤: 명사구] → '~에 앞서(= before)' 전치사구 prior to",
+    ko: (s) => `${s.who}은(는) ${s.event}에 앞서 서면 승인을 받거나 지침을 검토해야 합니다.`,
+    point: "prior to(= ahead of, before)는 뒤에 명사구를 취해 '~에 앞서'라는 선후 관계를 나타냅니다."
+  },
+  {
+    id: "prep-time-11",
+    group: "prep",
+    category: "전치사 · 직후/시행일 (following / effective)",
+    slots: {
+      subject: ["A networking reception", "A question-and-answer session", "A guided factory tour", "An informal luncheon"],
+      place: ["in the atrium", "in Conference Room B", "on the rooftop terrace", "in the main lobby"],
+      event: ["the keynote presentation", "the annual awards ceremony", "the board meeting", "the morning workshop"]
+    },
+    build: (s) => `${s.subject} will be held ${s.place} immediately _______ ${s.event}.`,
+    answer: "following",
+    distractors: ["while", "since", "unless"],
+    structure: "[immediately 수식 + 빈칸 뒤 명사구] → '~직후에(= after)' 분사형 전치사 following",
+    ko: (s) => `${s.event} 직후에 ${s.place}에서 ${s.subject}이(가) 열릴 것입니다.`,
+    point: "following과 subsequent to는 뒤에 명사구를 취해 '~직후에, ~이후에'를 뜻하는 전치사입니다. (immediately following + 명사구는 빈출 패턴)"
+  },
+  {
+    id: "prep-time-12",
+    group: "prep",
+    category: "전치사 · 시행일/미결 (effective / as of / pending)",
+    slots: {
+      change: ["The revised fare structure", "New remote-work guidelines", "The updated warranty policy", "Extended weekend operating hours"],
+      verb: ["will take effect", "will apply to all accounts", "will be enforced", "will go into effect"],
+      date: ["next Monday", "the first of next month", "January 1", "Monday, April 15"]
+    },
+    build: (s) => `${s.change} ${s.verb} _______ ${s.date}.`,
+    answer: "effective",
+    distractors: ["pending", "until", "during"],
+    structure: "[빈칸 뒤: 시행 날짜/요일] → '~부로(시행)' 전치사 effective (= as of)",
+    ko: (s) => `${s.change}은(는) ${s.date}부로 시행될 것입니다.`,
+    point: "effective와 as of는 날짜·요일 앞에 쓰여 '~일자로, ~부로'라는 효력 발생 시점을 나타냅니다. pending은 '~이 날 때까지(미결인)'라는 뜻으로 approval/review와 어울립니다."
+  },
+
+  // ================= [2. 전치사 - 장소 / 위치 / 방향] =================
+  {
+    id: "prep-place-1",
+    group: "prep",
+    category: "전치사 · 공간 전역/가로질러 (across vs along)",
+    slots: {
+      org: ["Vanguard Logistics", "Apex Coffee Roasters", "Horizon Telecom", "GreenLeaf Grocers"],
+      verb: ["currently operates more than 120 branches", "is expanding its delivery network", "has opened forty new service centers", "distributes eco-friendly products"],
+      area: ["the country", "the Pacific Northwest region", "three neighboring provinces", "the metropolitan area"]
+    },
+    build: (s) => `${s.org} ${s.verb} _______ ${s.area}.`,
+    answer: "across",
+    distractors: ["along", "between", "onto"],
+    structure: "[넓은 지역 명사 앞] → '~전역에(= throughout)' 전치사 across",
+    ko: (s) => `${s.org}은(는) ${s.area} 전역에 걸쳐 지점/네트워크를 운영하고 있습니다.`,
+    point: "across vs along: 넓은 지역·국가 전역은 across(또는 throughout)를 쓰고, 도로·강·해안 등 '선'을 따라 이어질 때는 along을 씁니다."
+  },
+  {
+    id: "prep-place-2",
+    group: "prep",
+    category: "전치사 · 선을 따라 (along vs across)",
+    slots: {
+      feature: ["Solar-powered streetlights", "New bicycle lanes", "Scenic walking trails", "Decorative cherry trees"],
+      verb: ["have been installed", "will be constructed", "were recently planted", "stretch for five miles"],
+      line: ["the waterfront promenade", "the main coastal highway", "the eastern riverbank", "Oakwood Boulevard"]
+    },
+    build: (s) => `${s.feature} ${s.verb} _______ ${s.line}.`,
+    answer: "along",
+    distractors: ["among", "within", "into"],
+    structure: "[선(line) 형태의 길·강·해안가 앞] → '~을 따라' 전치사 along",
+    ko: (s) => `${s.feature}이(가) ${s.line}을 따라 설치/조성되었습니다.`,
+    point: "PDF 핵심: along은 길·강·해안가처럼 길게 뻗은 선(line)을 따라 배치될 때 사용합니다."
+  },
+  {
+    id: "prep-place-3",
+    group: "prep",
+    category: "전치사 · 통과/매체 (through)",
+    slots: {
+      user: ["Registered patients", "Account holders", "Club members", "Job applicants"],
+      action: ["can schedule appointments", "may submit supporting documents", "can track their shipments", "are encouraged to apply"],
+      channel: ["our secure online portal", "the mobile application", "the customer service website", "the side entrance"]
+    },
+    build: (s) => `${s.user} ${s.action} directly _______ ${s.channel}.`,
+    answer: "through",
+    distractors: ["beside", "among", "until"],
+    structure: "[수단/매체 또는 통로 앞] → '~을 통해/통과하여' 전치사 through",
+    ko: (s) => `${s.user}은(는) ${s.channel}을(를) 통해 직접 예약/제출할 수 있습니다.`,
+    point: "PDF 핵심: through는 ① 공간 통과(side door), ② 수단·매체(website, portal), ③ 과정(through hard work)을 모두 나타냅니다."
+  },
+  {
+    id: "prep-place-4",
+    group: "prep",
+    category: "전치사 · 인접/맞은편 (adjacent to / opposite)",
+    slots: {
+      building: ["The newly built parking structure", "The visitor information center", "The employee fitness facility", "The commuter rail station"],
+      loc: ["the main convention hall", "the central botanical garden", "the corporate headquarters", "the downtown post office"]
+    },
+    build: (s) => `${s.building} is conveniently located _______ ${s.loc}.`,
+    answer: "adjacent to",
+    distractors: ["among", "during", "therefore"],
+    structure: "[be located + 위치 전치사 + 장소 명사] → '~에 인접한' adjacent to",
+    ko: (s) => `${s.building}은(는) ${s.loc}에 인접한 편리한 위치에 있습니다.`,
+    point: "위치 전치사 정리: adjacent to(~에 인접한), opposite / across from(~맞은편에), next to / beside(~옆에)는 모두 뒤에 장소 명사가 바로 옵니다."
+  },
+  {
+    id: "prep-place-5",
+    group: "prep",
+    category: "전치사 · 범위 구분 (between vs among)",
+    slots: {
+      subject: ["The new collaboration software", "Our ergonomic office chair", "The compact electric delivery van", "The updated training curriculum"],
+      verb: ["has become extremely popular", "ranked first in reliability", "was selected as the top choice", "is widely favored"],
+      group: ["small business owners", "our international clients", "newly recruited engineers", "all participating departments"]
+    },
+    build: (s) => `${s.subject} ${s.verb} _______ ${s.group}.`,
+    answer: "among",
+    distractors: ["between", "beside", "onto"],
+    structure: "[빈칸 뒤: 셋 이상의 복수 집단 명사] → '~사이에서' 전치사 among",
+    ko: (s) => `${s.subject}은(는) ${s.group} 사이에서 큰 인기를 얻고 있습니다.`,
+    point: "between vs among: 둘 사이는 between(between A and B), 셋 이상의 복수 집단 사이는 among을 사용합니다."
+  },
+  {
+    id: "prep-place-6",
+    group: "prep",
+    category: "전치사 · 한계/경계 초과 (beyond)",
+    slots: {
+      subject: ["The quarterly revenue growth", "Demand for the hybrid SUV", "The architectural design", "The team's cost-saving results"],
+      verb: ["went far", "succeeded", "extended", "performed"],
+      limit: ["management's initial expectations", "the original project scope", "the city's northern limits", "what analysts had predicted"]
+    },
+    build: (s) => `${s.subject} ${s.verb} _______ ${s.limit}.`,
+    answer: "beyond",
+    distractors: ["beside", "into", "since"],
+    structure: "[한계·기대·경계 명사구 앞] → '~을 넘어서/너머' 전치사 beyond",
+    ko: (s) => `${s.subject}은(는) ${s.limit}을(를) 훨씬 넘어섰습니다.`,
+    point: "beyond는 공간적 경계 너머(beyond the city limits)뿐 아니라 기대·능력·범위 한계를 넘어설 때(beyond expectations) 자주 출제됩니다."
+  },
+
+  // ================= [3. 전치사 - 이유 / 양보 / 제외 / 부가 / 기타] =================
+  {
+    id: "prep-reason-1",
+    group: "prep",
+    category: "전치사 · 이유 (+ 명사구 vs 접속사)",
+    slots: {
+      event: ["Tonight's outdoor concert", "Several morning commuter flights", "The ribbon-cutting ceremony", "The scheduled ferry service"],
+      verb: ["has been postponed", "were temporarily delayed", "had to be rescheduled", "was canceled"],
+      noun: ["severe weather conditions", "an unexpected power outage", "ongoing track maintenance", "heavy fog along the coast"]
+    },
+    build: (s) => `${s.event} ${s.verb} _______ ${s.noun}.`,
+    answer: "due to",
+    distractors: ["because", "since", "therefore"],
+    structure: "[빈칸 뒤: 명사구 (동사 없음)] → 이유 전치사 due to (= because of / owing to)",
+    ko: (s) => `${s.event}이(가) ${s.noun} 때문에 연기/취소되었습니다.`,
+    point: "이유 표현 품사 구분: 뒤에 명사구만 오면 due to, because of, owing to, on account of를 쓰고, 절(S+V)이 오면 because, since, as를 씁니다."
+  },
+  {
+    id: "prep-reason-2",
+    group: "prep",
+    category: "전치사 · 긍정 이유 (thanks to)",
+    slots: {
+      result: ["The charity fundraiser surpassed its goal", "The software migration was completed ahead of schedule", "Customer wait times dropped by 40 percent", "Our booth attracted record visitors"],
+      cause: ["the dedication of our volunteer staff", "generous sponsorships from local businesses", "the IT department's thorough preparation", "positive word-of-mouth referrals"]
+    },
+    build: (s) => `${s.result} _______ ${s.cause}.`,
+    answer: "thanks to",
+    distractors: ["although", "nevertheless", "unless"],
+    structure: "[긍정적 결과 + 명사구] → '~덕분에' 전치사구 thanks to",
+    ko: (s) => `${s.cause} 덕분에 ${s.result.toLowerCase()}했습니다.`,
+    point: "thanks to는 뒤에 명사구를 취해 '~덕분에'라는 긍정적 원인을 나타냅니다."
+  },
+  {
+    id: "prep-conc-1",
+    group: "prep",
+    category: "전치사 · 양보 (despite vs although)",
+    slots: {
+      noun: ["rising raw material costs", "intense competition in the sector", "the tight production deadline", "minor technical glitches"],
+      clause: ["the company posted record annual profits", "our team delivered the prototype on time", "the new app received rave reviews", "client retention remained above 95 percent"]
+    },
+    build: (s) => `_______ ${s.noun}, ${s.clause}.`,
+    answer: "Despite",
+    distractors: ["Although", "Even though", "However"],
+    structure: "[빈칸 뒤: 명사구 + 콤마 + 주절] → 양보 전치사 Despite (정답 8회)",
+    ko: (s) => `${s.noun}에도 불구하고, ${s.clause}.`,
+    point: "양보 표현 핵심 출제 1순위: 빈칸 뒤에 명사구만 있으면 Despite / In spite of / Notwithstanding이 정답이며, 절(S+V)이 있으면 Although / Even though가 정답입니다."
+  },
+  {
+    id: "prep-conc-2",
+    group: "prep",
+    category: "전치사 · 양보 (in spite of / notwithstanding)",
+    slots: {
+      clause: ["The outdoor market remained crowded", "Construction proceeded without interruption", "The merger was approved unanimously", "Sales grew in every region"],
+      noun: ["the chilly autumn rain", "several last-minute design changes", "initial concerns from shareholders", "the economic slowdown"]
+    },
+    build: (s) => `${s.clause} _______ ${s.noun}.`,
+    answer: "in spite of",
+    distractors: ["whereas", "nevertheless", "even if"],
+    structure: "[주절 + 빈칸 뒤 명사구] → 양보 전치사구 in spite of (= despite)",
+    ko: (s) => `${s.noun}에도 불구하고 ${s.clause.toLowerCase()}.`,
+    point: "in spite of는 despite와 완벽히 동일한 전치사구이며, 절을 연결하는 whereas, even if나 부사인 nevertheless는 올 수 없습니다."
+  },
+  {
+    id: "prep-add-1",
+    group: "prep",
+    category: "전치사 · 부가 (in addition to vs in addition)",
+    slots: {
+      bonus: ["a competitive base salary", "complimentary breakfast", "free museum admission", "standard warranty coverage"],
+      clause: ["employees receive full dental benefits", "guests have access to the rooftop pool", "members enjoy priority seating", "buyers get two years of technical support"]
+    },
+    build: (s) => `_______ ${s.bonus}, ${s.clause}.`,
+    answer: "In addition to",
+    distractors: ["In addition", "Furthermore", "Moreover"],
+    structure: "[빈칸 뒤: 명사구 + 콤마 + 주절] → 부가 전치사구 In addition to (= Besides)",
+    ko: (s) => `${s.bonus}에 더하여, ${s.clause}.`,
+    point: "토익 단골 함정: In addition, Furthermore, Moreover는 접속부사(부사)라서 뒤에 명사구를 바로 취할 수 없습니다. 명사구 앞에는 반드시 to가 붙은 In addition to(또는 Besides)를 써야 합니다."
+  },
+  {
+    id: "prep-add-2",
+    group: "prep",
+    category: "전치사 · 부가 vs 위치 (besides vs beside)",
+    slots: {
+      item1: ["its flagship store in Gangnam", "the main administrative building", "three full-time editors", "the standard registration fee"],
+      clause: ["the publisher operates two regional offices", "the complex includes a modern research lab", "the agency hires freelance translators", "attendees must pay a small materials charge"]
+    },
+    build: (s) => `_______ ${s.item1}, ${s.clause}.`,
+    answer: "Besides",
+    distractors: ["Beside", "Instead", "Likewise"],
+    structure: "[부가 의미 + 명사구] → '~외에도' 전치사 Besides (s 유무 주의!)",
+    ko: (s) => `${s.item1} 외에도, ${s.clause}.`,
+    point: "철자 함정: beside(s 없음)는 '~옆에(위치)'이고, besides(s 있음)는 '~외에도(부가)'라는 뜻의 전치사입니다."
+  },
+  {
+    id: "prep-exc-1",
+    group: "prep",
+    category: "전치사 · 제외 (except / excluding / barring)",
+    slots: {
+      scope: ["All municipal libraries", "Every item in the clearance section", "All full-time personnel", "Most regional branch offices"],
+      action: ["are open seven days a week", "is eligible for an extra discount", "must attend the compliance briefing", "operate on standard business hours"],
+      exception: ["national holidays", "final-sale accessories", "those currently on medical leave", "the downtown express kiosk"]
+    },
+    build: (s) => `${s.scope} ${s.action}, _______ ${s.exception}.`,
+    answer: "excluding",
+    distractors: ["including", "otherwise", "unless"],
+    structure: "[전체 범위 진술 후 예외 대상 명사구 앞] → '~을 제외하고' 전치사 excluding",
+    ko: (s) => `${s.exception}을(를) 제외하고, ${s.scope.toLowerCase()}는 모두 해당됩니다.`,
+    point: "제외 전치사 정리: except (for), excluding, barring, other than, minus는 뒤에 제외되는 명사구를 취합니다."
+  },
+  {
+    id: "prep-sub-1",
+    group: "prep",
+    category: "전치사 · 대체 (instead of vs instead)",
+    slots: {
+      action: ["To reduce paper waste, customers are encouraged to request digital receipts", "Due to flight cancellations, the delegates traveled by high-speed rail", "For faster processing, please upload your documents online", "To save energy, the facility uses LED lighting"],
+      alt: ["printed copies", "taking a domestic flight", "mailing paper forms", "conventional fluorescent bulbs"]
+    },
+    build: (s) => `${s.action} _______ ${s.alt}.`,
+    answer: "instead of",
+    distractors: ["instead", "rather", "on the contrary"],
+    structure: "[빈칸 뒤: 명사구/동명사] → '~대신에' 전치사구 instead of (= in place of)",
+    ko: (s) => `${s.alt} 대신에 디지털 영수증/온라인 제출 등을 이용하도록 권장됩니다.`,
+    point: "보기 전용 1위 함정: instead는 단독으로 쓰이는 부사이므로 뒤에 명사구나 동명사가 올 수 없습니다. 목적어를 취하려면 반드시 instead of 또는 in place of를 써야 합니다."
+  },
+  {
+    id: "prep-rel-1",
+    group: "prep",
+    category: "전치사 · 관련/주제 (regarding / pertaining to)",
+    slots: {
+      noun: ["Any inquiries", "Detailed documentation", "Updated safety protocols", "Written feedback"],
+      topic: ["the upcoming merger", "invoice discrepancies", "international shipping rates", "employee benefit packages"],
+      tail: ["should be directed to the legal department.", "can be downloaded from the intranet.", "will be distributed tomorrow morning.", "is reviewed by senior management."]
+    },
+    build: (s) => `${s.noun} _______ ${s.topic} ${s.tail}`,
+    answer: "regarding",
+    distractors: ["according", "however", "whereas"],
+    structure: "[명사 + 전치사구 수식 + 동사] → '~에 관하여' 전치사 regarding (= concerning / pertaining to)",
+    ko: (s) => `${s.topic}에 관한 ${s.noun}은(는) 관련 부서로 전달되거나 검토됩니다.`,
+    point: "비즈니스 문맥에서 '~에 관하여'를 뜻하는 전치사 regarding, concerning, pertaining to, with regard to는 뒤에 주제 명사구를 취합니다."
+  },
+  {
+    id: "prep-acc-1",
+    group: "prep",
+    category: "전치사 · 근거/준수 (according to / in accordance with)",
+    slots: {
+      clause: ["All laboratory waste must be disposed of", "Personal data is encrypted and stored", "Quarterly audits are conducted", "Employee travel expenses are reimbursed"],
+      rule: ["federal environmental regulations", "strict privacy guidelines", "established accounting standards", "company policy"]
+    },
+    build: (s) => `${s.clause} _______ ${s.rule}.`,
+    answer: "in accordance with",
+    distractors: ["according", "in order that", "as if"],
+    structure: "[규정·법규 준수 명사구 앞] → '~에 따라/일치하여' 전치사구 in accordance with",
+    ko: (s) => `모든 절차는 ${s.rule}에 따라 처리됩니다.`,
+    point: "according to는 주로 '정보의 출처(보고서·조사에 따르면)'에 쓰이며, 규정·법규·방침을 따를 때는 in accordance with가 매우 자주 출제됩니다. (단독 according은 전치사 불가)"
+  },
+  {
+    id: "prep-giv-1",
+    group: "prep",
+    category: "전치사 · 고려 (given / considering / in light of)",
+    slots: {
+      noun: ["the recent surge in online orders", "the tight construction schedule", "his extensive background in finance", "the positive customer feedback"],
+      clause: ["management decided to expand the warehouse", "hiring additional contractors is essential", "Ms. Patel is an ideal candidate for director", "we plan to release a second edition"]
+    },
+    build: (s) => `_______ ${s.noun}, ${s.clause}.`,
+    answer: "Given",
+    distractors: ["Provided", "Assuming", "Therefore"],
+    structure: "[빈칸 뒤: 명사구 + 콤마 + 주절] → '~을 고려하면' 분사형 전치사 Given (= Considering / In light of)",
+    ko: (s) => `${s.noun}을(를) 고려하면, ${s.clause}.`,
+    point: "품사 구분 주의: Given, Considering, In light of는 뒤에 명사구를 취하는 전치사이고, Given that, Considering that, Provided that은 뒤에 절(S+V)을 취하는 접속사입니다."
+  },
+  {
+    id: "prep-reg-1",
+    group: "prep",
+    category: "전치사 · 무관/의존 (regardless of / depending on)",
+    slots: {
+      clause: ["All full-time employees receive the same health coverage", "Admission to the public lecture is completely free", "Our delivery guarantee applies to every order", "Every applicant undergoes the same evaluation"],
+      factor: ["their department or job title", "age or residency status", "package size or destination", "previous industry experience"]
+    },
+    build: (s) => `${s.clause} _______ ${s.factor}.`,
+    answer: "regardless of",
+    distractors: ["in case", "even though", "nevertheless"],
+    structure: "[빈칸 뒤: 명사구] → '~와 상관없이' 전치사구 regardless of",
+    ko: (s) => `${s.factor}와 상관없이 동일한 혜택/기준이 적용됩니다.`,
+    point: "regardless of는 '~와 상관없이'라는 뜻의 전치사구로 뒤에 명사구(또는 whether/what절)가 옵니다."
+  },
+  {
+    id: "prep-beh-1",
+    group: "prep",
+    category: "전치사 · 대표/자격 (on behalf of / as)",
+    slots: {
+      speaker: ["The vice president", "Our legal counsel", "The regional director", "Mr. Kwon"],
+      action: ["accepted the sustainability award", "signed the partnership agreement", "delivered the opening remarks", "expressed sincere gratitude"],
+      org: ["the entire organization", "all executive board members", "the project development team", "our overseas partners"]
+    },
+    build: (s) => `${s.speaker} ${s.action} _______ ${s.org}.`,
+    answer: "on behalf of",
+    distractors: ["in case of", "as for", "for example"],
+    structure: "[사람/조직 명사구 앞] → '~을 대표하여' 전치사구 on behalf of",
+    ko: (s) => `${s.speaker}이(가) ${s.org}을(를) 대표하여 수상/서명/연설을 했습니다.`,
+    point: "on behalf of + 사람/조직은 '~을 대표하여, ~을 대신하여'라는 뜻으로 공식 행사 및 비즈니스 서신 문맥에서 자주 출제됩니다."
+  },
+
+  // ================= [4. 접속사 - 부사절 용법 & 시제 규칙] =================
+  {
+    id: "conj-time-1",
+    group: "conj",
+    category: "접속사 · 시간/대조 부사절 (while vs during)",
+    slots: {
+      clause1: ["Visitors are asked to wait in the reception area", "Automated backups run silently in the background", "Please use the temporary side entrance", "Our support team will monitor server traffic"],
+      clause2: ["the conference room is being sanitized", "staff members are away for lunch", "the main lobby floor is being resurfaced", "the software update is in progress"]
+    },
+    build: (s) => `${s.clause1} _______ ${s.clause2}.`,
+    answer: "while",
+    distractors: ["during", "meanwhile", "for"],
+    structure: "[빈칸 뒤: 주어 + 동사(절)] → '~하는 동안' 시간 부사절 접속사 while (정답 8회 1위)",
+    ko: (s) => `${s.clause2} 동안 ${s.clause1.toLowerCase()}.`,
+    point: "접속사 1위 출제 포인트: 빈칸 뒤에 주어+동사(절)가 오므로 전치사 during과 접속부사 meanwhile은 탈락하고 접속사 while이 정답입니다."
+  },
+  {
+    id: "conj-time-2",
+    group: "conj",
+    category: "접속사 · 시간 부사절 & 미래시제 불가 (once / as soon as)",
+    slots: {
+      subClause: ["the final inspection is completed", "payment verification is confirmed", "the shipment arrives at the port", "the contract is signed by both parties"],
+      mainClause: ["the warehouse will dispatch your order immediately", "you will receive an automated tracking number", "construction on the annex can officially begin", "the funds will be transferred within 24 hours"]
+    },
+    build: (s) => `_______ ${s.subClause}, ${s.mainClause}.`,
+    answer: "Once",
+    distractors: ["Upon", "Therefore", "Despite"],
+    structure: "[빈칸 뒤: 현재시제 절(미래 대신) + 주절 미래시제] → '일단 ~하면' 접속사 Once",
+    ko: (s) => `일단 ${s.subClause}하면, ${s.mainClause}.`,
+    point: "시간·조건 부사절 규칙: once, as soon as, when이 이끄는 부사절에서는 미래의 일이라도 will을 쓰지 않고 현재시제(is completed / arrives)를 사용합니다."
+  },
+  {
+    id: "conj-time-3",
+    group: "conj",
+    category: "접속사 · 시간 부사절 (as soon as / by the time)",
+    slots: {
+      mainClause: ["Please notify the front desk", "Send a confirmation message to the client", "Contact the IT help desk", "Submit your travel itinerary"],
+      subClause: ["your flight lands in Seoul", "the technician finishes the installation", "you receive the revised schedule", "the meeting concludes"]
+    },
+    build: (s) => `${s.mainClause} _______ ${s.subClause}.`,
+    answer: "as soon as",
+    distractors: ["upon", "prior to", "then"],
+    structure: "[명령문 주절 + 빈칸 뒤 절(S+V)] → '~하자마자' 접속사 as soon as",
+    ko: (s) => `${s.subClause}하자마자 안내 데스크/고객에게 알려주세요.`,
+    point: "upon은 뒤에 명사구(upon arrival)를 취하는 전치사이고, as soon as는 뒤에 절(S+V)을 취하는 접속사입니다."
+  },
+  {
+    id: "conj-time-4",
+    group: "conj",
+    category: "접속사 · 반복 시점 (whenever)",
+    slots: {
+      action: ["Employees are required to wear their ID badges", "The system automatically saves a backup copy", "Please consult the troubleshooting guide", "Customer feedback is logged into the database"],
+      event: ["they enter the research laboratory", "a user modifies a shared document", "an error message appears on the screen", "a support ticket is resolved"]
+    },
+    build: (s) => `${s.action} _______ ${s.event}.`,
+    answer: "whenever",
+    distractors: ["whatever", "whoever", "every"],
+    structure: "[완전한 주절 + 빈칸 뒤 완전한 시간 부사절] → '~할 때마다' 복합관계부사 whenever (정답 6회)",
+    ko: (s) => `${s.event}할 때마다 ${s.action.toLowerCase()}.`,
+    point: "whenever는 '~할 때마다(= every time)'라는 뜻의 부사절 접속사로 뒤에 완전한 절이 이어집니다."
+  },
+  {
+    id: "conj-cond-1",
+    group: "conj",
+    category: "접속사 · 조건/부정조건 (unless vs if)",
+    slots: {
+      mainClause: ["Your reservation will be automatically canceled", "Late fees will be applied to the account", "The outdoor event will proceed as scheduled", "Access to the archive will remain restricted"],
+      condClause: ["you confirm your attendance by noon", "full payment is received before Friday", "severe thunderstorms develop in the afternoon", "written permission is granted by a director"]
+    },
+    build: (s) => `${s.mainClause} _______ ${s.condClause}.`,
+    answer: "unless",
+    distractors: ["otherwise", "without", "except"],
+    structure: "[문맥상 '~하지 않는 한(= if not)' + 완전절] → 조건 접속사 unless",
+    ko: (s) => `${s.condClause}하지 않는 한, ${s.mainClause.toLowerCase()}.`,
+    point: "unless(= if ~ not)는 절을 연결하는 조건 접속사입니다. 접속부사 otherwise(그렇지 않으면)는 절 연결 불가, 전치사 without은 절 불가로 소거합니다."
+  },
+  {
+    id: "conj-cond-2",
+    group: "conj",
+    category: "접속사 · 조건/가정 (provided that / as long as)",
+    slots: {
+      mainClause: ["Customers may exchange unopened items for a full refund", "The supplier agreed to maintain current pricing", "Employees are eligible for tuition reimbursement", "The venue can accommodate up to 300 guests"],
+      condClause: ["they present the original receipt", "order volumes remain above 1,000 units per month", "they achieve a passing grade in the course", "reservations are finalized two weeks in advance"]
+    },
+    build: (s) => `${s.mainClause} _______ ${s.condClause}.`,
+    answer: "provided that",
+    distractors: ["given", "in case of", "therefore"],
+    structure: "[빈칸 뒤: 조건의 완전절(S+V)] → '~라는 조건이면(= if)' 접속사 provided that",
+    ko: (s) => `${s.condClause}한다는 조건이면, ${s.mainClause.toLowerCase()}.`,
+    point: "PDF 조건 접속사 정리: if, provided (that), providing (that), assuming (that), as long as, on condition that은 모두 뒤에 절(S+V)을 취해 조건을 나타냅니다."
+  },
+  {
+    id: "conj-cond-3",
+    group: "conj",
+    category: "접속사 · 대비 조건 (in case vs in case of)",
+    slots: {
+      mainClause: ["Keep a printed copy of your boarding pass", "The facility maintains backup generators", "Please leave an emergency contact number", "Pack an extra set of batteries"],
+      subClause: ["the mobile app experiences connectivity issues", "the main power grid fails during a storm", "we need to reach you after business hours", "the presentation runs longer than expected"]
+    },
+    build: (s) => `${s.mainClause} _______ ${s.subClause}.`,
+    answer: "in case",
+    distractors: ["in case of", "due to", "if not"],
+    structure: "[빈칸 뒤: 주어 + 동사(절)] → '~할 경우에 대비해' 접속사 in case (= in the event that)",
+    ko: (s) => `${s.subClause}할 경우에 대비해 ${s.mainClause.toLowerCase()}.`,
+    point: "in case vs in case of: 뒤에 주어+동사(절)가 오면 in case (that) / in the event (that)을 쓰고, 명사구만 오면 in case of / in the event of를 씁니다."
+  },
+  {
+    id: "conj-reas-1",
+    group: "conj",
+    category: "접속사 · 이유 (now that / because / since)",
+    slots: {
+      reason: ["the new bridge has opened to traffic", "all regional offices are connected via cloud", "the renovation project is finally complete", "our new automated plant is operational"],
+      result: ["commute times have dropped by thirty minutes", "teams can collaborate seamlessly across time zones", "the museum will resume regular weekend hours", "production capacity has doubled"]
+    },
+    build: (s) => `_______ ${s.reason}, ${s.result}.`,
+    answer: "Now that",
+    distractors: ["Due to", "Because of", "Consequently"],
+    structure: "[빈칸 뒤: 현재 변화 상황의 이유 절 + 결과 주절] → '이제 ~이므로' 접속사 Now that",
+    ko: (s) => `이제 ${s.reason}이므로, ${s.result}.`,
+    point: "now that은 '이제 ~이므로(= since)'라는 뜻으로 현재 완료되었거나 변화된 상황이 원인이 될 때 쓰는 접속사입니다."
+  },
+  {
+    id: "conj-conc-1",
+    group: "conj",
+    category: "접속사 · 양보/대조 (although / whereas)",
+    slots: {
+      clause1: ["initial prototype testing took longer than expected", "the downtown branch is relatively small", "heavy rain was forecast for the weekend", "the software offers advanced analytics"],
+      clause2: ["the final product launched right on schedule", "it generates the highest revenue in the district", "the outdoor charity run attracted over 2,000 runners", "its interface remains intuitive for beginners"]
+    },
+    build: (s) => `_______ ${s.clause1}, ${s.clause2}.`,
+    answer: "Although",
+    distractors: ["Despite", "In spite of", "Nevertheless"],
+    structure: "[빈칸 뒤: 주어 + 동사(절) + 콤마 + 대조 주절] → 양보 접속사 Although (정답 6회)",
+    ko: (s) => `비록 ${s.clause1}이지만, ${s.clause2}.`,
+    point: "빈칸 뒤에 동사(took/is/was/offers)가 포함된 절이 이어지므로 전치사 Despite/In spite of와 부사 Nevertheless는 모두 오답입니다."
+  },
+  {
+    id: "conj-conc-2",
+    group: "conj",
+    category: "접속사 · 대조 (whereas vs on the other hand)",
+    slots: {
+      clause1: ["Online subscription revenue rose by 24 percent this year", "The northern warehouse handles bulk industrial freight", "Full-time staff receive quarterly performance bonuses", "Morning seminars focus on theoretical frameworks"],
+      clause2: ["in-store retail sales remained largely unchanged", "the southern facility specializes in express parcel delivery", "temporary contractors are paid on an hourly basis", "afternoon workshops emphasize hands-on practice"]
+    },
+    build: (s) => `${s.clause1}, _______ ${s.clause2}.`,
+    answer: "whereas",
+    distractors: ["on the other hand", "in contrast", "despite"],
+    structure: "[두 개의 완전한 절을 콤마로 연결하는 대조 자리] → 접속사 whereas (= while)",
+    ko: (s) => `${s.clause1}인 반면에, ${s.clause2}.`,
+    point: "접속부사 함정: on the other hand와 in contrast는 부사구이므로 콤마만으로는 두 절을 연결할 수 없습니다. 두 절을 연결하는 대조 자리에는 접속사 whereas나 while이 정답입니다."
+  },
+  {
+    id: "conj-purp-1",
+    group: "conj",
+    category: "접속사 · 목적 (so that / in order that)",
+    slots: {
+      action: ["Please submit your dietary preferences in advance", "The IT team scheduled the maintenance overnight", "All training modules have been translated into four languages", "Detailed floor maps are posted near every elevator"],
+      purpose: ["catering staff can prepare appropriate meals", "daily business operations will not be disrupted", "international employees can complete onboarding easily", "visitors can locate conference rooms without delay"]
+    },
+    build: (s) => `${s.action} _______ ${s.purpose}.`,
+    answer: "so that",
+    distractors: ["in order to", "so as to", "therefore"],
+    structure: "[빈칸 뒤: S + can/will + V (목적 부사절)] → '~할 수 있도록' 접속사 so that (= in order that)",
+    ko: (s) => `${s.purpose}할 수 있도록 ${s.action.toLowerCase()}.`,
+    point: "in order to / so as to 뒤에는 동사원형이 오고, so that / in order that 뒤에는 '주어 + can/may/will + 동사' 형태의 절이 옵니다."
+  },
+
+  // ================= [5. 접속사 - 문법적 자리 규칙 5가지 & 복합관계부사] =================
+  {
+    id: "rule-1-rel",
+    group: "conj",
+    category: "5대 자리 규칙 ① · 선행사 + 관계대명사 + 불완전절",
+    slots: {
+      subj: ["Applicants", "Customers", "Engineers", "Employees"],
+      clause: ["possess at least three years of project management experience", "purchased extended warranties within the last month", "have completed the advanced safety certification", "wish to apply for the internal leadership program"],
+      mainVerb: ["will be given priority consideration.", "are eligible for a complimentary inspection.", "may operate the automated machinery.", "should submit an application by Friday."]
+    },
+    build: (s) => `${s.subj} _______ ${s.clause} ${s.mainVerb}`,
+    answer: "who",
+    distractors: ["whoever", "whose", "where"],
+    structure: "[규칙 1] 사람 명사(선행사) + 주격 관계대명사 who + 불완전절(주어 없음)",
+    ko: (s) => `${s.clause}하는 ${s.subj}은(는) 우선 고려/자격이 주어집니다.`,
+    point: "PDF 5대 자리 규칙 ①: 앞에 명사(선행사: Applicants/Customers 등)가 이미 존재하므로 선행사를 포함한 whoever는 탈락하고 관계대명사 who가 정답입니다."
+  },
+  {
+    id: "rule-2-comp",
+    group: "conj",
+    category: "5대 자리 규칙 ② · 선행사 없음 + 복합관계대명사 + 불완전절",
+    slots: {
+      verb: ["arrives first at the venue", "submits the winning marketing proposal", "signs up for the annual membership today", "is appointed as the new department head"],
+      mainTail: ["will receive a complimentary VIP pass.", "will lead the upcoming global campaign.", "will get the first month completely free.", "will inherit an experienced research team."]
+    },
+    build: (s) => `_______ ${s.verb} ${s.mainTail}`,
+    answer: "Whoever",
+    distractors: ["Who", "Whomever", "Those"],
+    structure: "[규칙 2] 선행사 없음(문장 주어절 자리) + 주격 복합관계대명사 Whoever + 불완전절",
+    ko: (s) => `${s.verb}하는 누구든지 무료 패스/기회를 얻게 됩니다.`,
+    point: "PDF 5대 자리 규칙 ②: 문장 맨 앞 주어 자리로 앞에 명사(선행사)가 없고, 뒤에 동사(arrives/submits 등)가 바로 이어지는 불완전절이므로 복합관계대명사 Whoever(= Anyone who)가 정답입니다."
+  },
+  {
+    id: "rule-2-what",
+    group: "conj",
+    category: "5대 자리 규칙 ② · 선행사 없음 + what/whatever + 불완전절",
+    slots: {
+      lead: ["The committee was deeply impressed by", "Our engineering team can customize", "Please let us know", "The revised contract clearly outlines"],
+      clause: ["the interns accomplished during the eight-week program", "the client requires for the upcoming trade show", "you need for your workstation setup", "both parties agreed upon during yesterday's negotiation"]
+    },
+    build: (s) => `${s.lead} _______ ${s.clause}.`,
+    answer: "what",
+    distractors: ["that", "which", "how"],
+    structure: "[규칙 2] 전치사/동사 뒤 명사절(선행사 없음) + 목적어 빠진 불완전절 → what",
+    ko: (s) => `위원회/팀은 ${s.clause}한 것에 깊은 인상을 받았습니다 / 그것을 명확히 규정합니다.`,
+    point: "PDF 5대 자리 규칙 ② vs ⑤: 선행사가 없고 뒤에 목적어가 빠진 불완전절이 오면 what(= the thing which)이 정답입니다. (that은 완전절, which는 선행사 필요)"
+  },
+  {
+    id: "rule-3-whose",
+    group: "conj",
+    category: "5대 자리 규칙 ③ · 선행사 + whose + 무관사 명사",
+    slots: {
+      antecedent: ["We are seeking a logistics partner", "The award honors small businesses", "Employees", "Preference will be given to candidates"],
+      noun: ["distribution network covers all major Asian ports", "innovative products have reduced carbon emissions", "travel expenses exceed the standard allowance", "portfolios demonstrate strong UX design skills"],
+      tail: ["to streamline overseas shipping.", "across the manufacturing sector.", "must attach itemized receipts.", "for the senior designer position."]
+    },
+    build: (s) => `${s.antecedent} _______ ${s.noun} ${s.tail}`,
+    answer: "whose",
+    distractors: ["who", "which", "whom"],
+    structure: "[규칙 3] 명사(선행사) + 소유격 관계대명사 whose + 무관사 명사",
+    ko: (s) => `그것의/그들의 ${s.noun}인 파트너/기업/직원을 찾고 있습니다.`,
+    point: "PDF 5대 자리 규칙 ③: 앞에는 선행사 명사가 있고, 빈칸 바로 뒤에는 관사 없는 명사(distribution network / portfolios)가 와서 '선행사의 ~'로 해석되면 소유격 관계대명사 whose가 정답입니다."
+  },
+  {
+    id: "rule-4-reladv",
+    group: "conj",
+    category: "5대 자리 규칙 ④ · 관계부사(where/how) + 완전절",
+    slots: {
+      place: ["The new innovation center", "The conference hotel", "The distribution hub", "The historic theater"],
+      clause: ["the international tech summit will take place next month", "all keynote speakers will be accommodated", "over 500 daily shipments are sorted and dispatched", "the annual symphony gala is hosted"],
+      tail: ["is located ten minutes from the airport.", "features state-of-the-art audiovisual equipment.", "operates twenty-four hours a day.", "recently underwent a major restoration."]
+    },
+    build: (s) => `${s.place}, _______ ${s.clause}, ${s.tail}`,
+    answer: "where",
+    distractors: ["which", "what", "whoever"],
+    structure: "[규칙 4] 장소 선행사 + 관계부사 where + 완전한 절(S+V+완전)",
+    ko: (s) => `${s.clause}하는 장소인 ${s.place}은(는) 공항 인근에 위치해 있습니다.`,
+    point: "PDF 5대 자리 규칙 ④: 장소 선행사 뒤에서 자동사(take place, is hosted)나 수동태(are sorted)로 이루어진 '완전한 절'을 이끌 때는 관계대명사 which가 아니라 관계부사 where가 정답입니다."
+  },
+  {
+    id: "rule-5-noun",
+    group: "conj",
+    category: "5대 자리 규칙 ⑤ · 명사절 접속사 (whether vs if)",
+    slots: {
+      subject: ["the outdoor ceremony will be moved indoors", "the proposed merger will receive regulatory approval", "additional funding will be allocated to the project", "the supplier can meet the accelerated deadline"],
+      tail: ["depends largely on tomorrow's weather forecast.", "remains uncertain until next week's hearing.", "will be decided at Friday's board meeting.", "is the primary concern for our logistics team."]
+    },
+    build: (s) => `_______ ${s.subject} ${s.tail}`,
+    answer: "Whether",
+    distractors: ["If", "That", "Which"],
+    structure: "[규칙 5] 문장 주어 명사절 자리 + 불확실성 문맥 → whether (~인지 아닌지)",
+    ko: (s) => `${s.subject}인지 아닌지는 내일 일기예보/이사회 결정에 달려 있습니다.`,
+    point: "PDF 5대 자리 규칙 ⑤ 핵심 함정: '~인지 아닌지' 뜻일 때 동사 목적어 자리에는 if와 whether 둘 다 가능하지만, '문장 맨 앞 주어 자리'나 '전치사 뒤' 명사절에는 반드시 whether만 쓸 수 있고 if는 불가합니다!"
+  },
+  {
+    id: "rule-comp-adv",
+    group: "conj",
+    category: "복합관계부사 어순 · however + 형용사/부사 + S + V",
+    slots: {
+      adj: ["minor", "complex", "unexpected", "challenging"],
+      noun: ["the design modification", "the technical issue", "the market fluctuation", "the client's request"],
+      main: ["our engineering team thoroughly tests every update before release.", "our support specialists work diligently to find a solution.", "the company maintains a disciplined long-term strategy.", "we strive to deliver exceptional service on time."]
+    },
+    build: (s) => `_______ ${s.adj} ${s.noun} may seem, ${s.main}`,
+    answer: "However",
+    distractors: ["Whatever", "Although", "Despite"],
+    structure: "[복합관계부사 어순] However + 형용사/부사 + 주어 + 동사 (= No matter how)",
+    ko: (s) => `${s.noun}이(가) 아무리 ${s.adj}해 보일지라도, 우리 팀은 최선을 다합니다.`,
+    point: "PDF 복합관계부사 핵심 규칙: however가 '아무리 ~해도(= no matter how)' 뜻으로 쓰일 때는 반드시 'however + 형용사/부사 + S + V' 어순을 취합니다."
+  },
+
+  // ================= [6. 상관접속사 & 접속부사 소거 함정] =================
+  {
+    id: "corr-1",
+    group: "trap",
+    category: "상관접속사 · 짝 맞추기 (both / either / neither / not only)",
+    slots: {
+      subj: ["The newly launched accounting software", "Our renovated executive lounge", "The hybrid training program", "The upgraded electric delivery fleet"],
+      adj1: ["cost-effective", "spacious", "flexible", "fuel-efficient"],
+      adj2: ["remarkably easy to use", "equipped with high-speed Wi-Fi", "tailored to individual schedules", "virtually silent in urban areas"]
+    },
+    build: (s) => `${s.subj} is _______ ${s.adj1} and ${s.adj2}.`,
+    answer: "both",
+    distractors: ["either", "neither", "not only"],
+    structure: "[상관접속사 짝] both A and B (뒤의 and와 호응)",
+    ko: (s) => `${s.subj}은(는) ${s.adj1}할 뿐만 아니라 ${s.adj2}합니다 (둘 다입니다).`,
+    point: "상관접속사 짝 맞추기 공식: both A and B, either A or B, neither A nor B, not only A but also B. 뒤의 'and'를 보고 즉시 both를 고릅니다."
+  },
+  {
+    id: "corr-2",
+    group: "trap",
+    category: "상관접속사 · 짝 맞추기 (either A or B / neither A nor B)",
+    slots: {
+      lead: ["Attendees may register for the workshop", "Refund requests can be submitted", "Participants should choose", "Payment can be completed"],
+      opt1: ["online through our website", "by e-mail", "the morning session", "by corporate credit card"],
+      opt2: ["in person at the registration desk", "via the mobile app", "the afternoon seminar", "via electronic bank transfer"]
+    },
+    build: (s) => `${s.lead} _______ ${s.opt1} or ${s.opt2}.`,
+    answer: "either",
+    distractors: ["both", "neither", "as well as"],
+    structure: "[상관접속사 짝] either A or B (뒤의 or와 호응)",
+    ko: (s) => `참석자/고객은 ${s.opt1} 또는 ${s.opt2} 둘 중 하나로 진행할 수 있습니다.`,
+    point: "뒤에 상관짝인 'or'가 있으므로 either A or B가 정답입니다. (nor면 neither, and면 both)"
+  },
+  {
+    id: "corr-3",
+    group: "trap",
+    category: "상관접속사 · B as well as A (최다 빈출)",
+    slots: {
+      b: ["Senior managers", "Full-time technicians", "Regional sales directors", "Guest speakers"],
+      a: ["newly hired associates", "part-time support staff", "marketing coordinators", "conference organizers"],
+      tail: ["are invited to attend Friday's strategy luncheon.", "must complete the annual cybersecurity module.", "will participate in the panel discussion.", "have access to the executive resource portal."]
+    },
+    build: (s) => `${s.b} _______ ${s.a} ${s.tail}`,
+    answer: "as well as",
+    distractors: ["both", "either", "moreover"],
+    structure: "[짝 없이 단독 연결] B as well as A (~뿐만 아니라, 정답 7회 상관접속사 1위)",
+    ko: (s) => `${s.a}뿐만 아니라 ${s.b}도 행사에 초대되거나 교육을 이수해야 합니다.`,
+    point: "PDF 상관접속사 1위(정답 7회): as well as는 앞에 both/not only 같은 짝 없이 혼자 쓰이며, 'B as well as A' 구조에서 동사는 앞 명사 B에 수일치합니다."
+  },
+  {
+    id: "trap-adv-1",
+    group: "trap",
+    category: "파트 5 소거 함정 · 접속부사 vs 접속사",
+    slots: {
+      clause1: ["The prototype passed all durability tests", "Flight delays affected several connecting routes", "The marketing campaign exceeded reach targets", "Raw material prices increased sharply"],
+      clause2: ["mass production will commence next month", "all delegates arrived in time for the opening keynote", "online conversion rates remained below expectations", "we kept retail prices unchanged for loyal clients"]
+    },
+    build: (s) => `${s.clause1}, _______ ${s.clause2}.`,
+    answer: "so",
+    distractors: ["therefore", "consequently", "furthermore"],
+    structure: "[완전한 절 + 콤마 + 빈칸 + 완전한 절] → 등위접속사 so 자리 (접속부사 소거!)",
+    ko: (s) => `${s.clause1}했고, 그래서 ${s.clause2}.`,
+    point: "파트 5 최고 중요 함정: 접속부사(therefore, consequently, furthermore, however 등)는 품사가 '부사'이므로 콤마만으로는 두 절(S+V)을 연결할 수 없습니다! 절과 절을 연결하려면 접속사(so, and, but, although 등)가 필요합니다."
+  },
+  {
+    id: "trap-adv-2",
+    group: "trap",
+    category: "파트 5 소거 함정 · 보기 전용 접속부사 25개 소거",
+    slots: {
+      clause1: ["All employees must back up their work files before Friday", "Customers should inspect their packages upon delivery", "Applicants must submit official transcripts by the deadline", "Vehicles parked in reserved spaces without a permit will be towed"],
+      clause2: ["important data could be lost during the server migration", "claims for shipping damage cannot be processed", "their applications will be considered incomplete", "the owner will be responsible for all impound fees"]
+    },
+    build: (s) => `${s.clause1}; _______, ${s.clause2}.`,
+    answer: "otherwise",
+    distractors: ["unless", "despite", "although"],
+    structure: "[세미콜론(;) + 빈칸 + 콤마(,)] → 접속부사(부사) 자리! (접속사·전치사 탈락)",
+    ko: (s) => `${s.clause1}해야 합니다; 그렇지 않으면 ${s.clause2}.`,
+    point: "세미콜론(;)이 이미 두 절을 문법적으로 연결하고 있으므로, 뒤에는 접속사가 아니라 부사(접속부사) otherwise(그렇지 않으면)가 와야 합니다! (파트 6 및 세미콜론 구문 핵심 원리)"
+  }
+];
+
+/**
+ * ============================================================================
+ * 3. APPLICATION STATE & PERSISTENCE
+ * ============================================================================
+ */
+const STORAGE_KEY = "toeic_p5_drill_state_v1";
+
+let appState = {
+  mode: "mixed", // 'mixed' | 'prep' | 'conj' | 'wrong'
+  totalAnswered: 0,
+  totalCorrect: 0,
+  streak: 0,
+  bestStreak: 0,
+  categoryStats: {}, // { [category]: { total: 0, wrong: 0 } }
+  wrongTemplateIds: [], // Array of template IDs user got wrong
+  timeAttack: false,
+  currentQuestion: null,
+  answered: false,
+  selectedOptionIndex: null,
+  recentTemplateIds: []
+};
+
+let timerInterval = null;
+let timeLeft = 15.0;
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      appState = { ...appState, ...parsed, currentQuestion: null, answered: false, selectedOptionIndex: null };
+    }
+  } catch (e) {
+    console.warn("Failed to load saved state:", e);
+  }
+}
+
+function saveState() {
+  try {
+    const toSave = {
+      mode: appState.mode,
+      totalAnswered: appState.totalAnswered,
+      totalCorrect: appState.totalCorrect,
+      streak: appState.streak,
+      bestStreak: appState.bestStreak,
+      categoryStats: appState.categoryStats,
+      wrongTemplateIds: appState.wrongTemplateIds,
+      timeAttack: appState.timeAttack
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+  } catch (e) {
+    console.warn("Failed to save state:", e);
+  }
+}
+
+/**
+ * ============================================================================
+ * 4. QUESTION GENERATOR ENGINE
+ * ============================================================================
+ */
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function selectTemplate() {
+  let pool = [];
+
+  if (appState.mode === "wrong" && appState.wrongTemplateIds.length > 0) {
+    pool = QUESTION_TEMPLATES.filter(t => appState.wrongTemplateIds.includes(t.id));
+  } else if (appState.mode === "prep") {
+    pool = QUESTION_TEMPLATES.filter(t => t.group === "prep");
+  } else if (appState.mode === "conj") {
+    pool = QUESTION_TEMPLATES.filter(t => t.group === "conj");
+  } else {
+    // 'mixed' mode: 60% Prepositions, 30% Conjunctions, 10% Correlative/Traps
+    const roll = Math.random();
+    if (roll < 0.60) {
+      pool = QUESTION_TEMPLATES.filter(t => t.group === "prep");
+    } else if (roll < 0.90) {
+      pool = QUESTION_TEMPLATES.filter(t => t.group === "conj");
+    } else {
+      pool = QUESTION_TEMPLATES.filter(t => t.group === "trap");
+    }
+  }
+
+  if (pool.length === 0) pool = QUESTION_TEMPLATES;
+
+  // Avoid repeating the last 4 templates if pool size allows
+  const filtered = pool.filter(t => !appState.recentTemplateIds.includes(t.id));
+  const chosen = filtered.length > 0 ? pickRandom(filtered) : pickRandom(pool);
+
+  appState.recentTemplateIds.push(chosen.id);
+  if (appState.recentTemplateIds.length > 5) {
+    appState.recentTemplateIds.shift();
+  }
+
+  return chosen;
+}
+
+function generateQuestion() {
+  const tpl = selectTemplate();
+  const resolvedSlots = {};
+  for (const [key, values] of Object.entries(tpl.slots)) {
+    resolvedSlots[key] = pickRandom(values);
+  }
+
+  const rawSentence = tpl.build(resolvedSlots);
+  const sentenceHtml = rawSentence.replace(
+    "_______",
+    `<span id="blank-display" class="blank-slot">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>`
+  );
+
+  // Match capitalization of answer if blank is at sentence start
+  const isStart = rawSentence.trim().startsWith("_______");
+  const formatWord = (w) => {
+    if (!isStart) return w;
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  };
+
+  const correctWord = formatWord(tpl.answer);
+  const distractorWords = tpl.distractors.map(formatWord);
+
+  const options = shuffle([
+    { text: correctWord, rawKey: tpl.answer.toLowerCase(), isCorrect: true },
+    ...distractorWords.map((w, idx) => ({
+      text: w,
+      rawKey: tpl.distractors[idx].toLowerCase(),
+      isCorrect: false
+    }))
+  ]);
+
+  return {
+    templateId: tpl.id,
+    group: tpl.group,
+    category: tpl.category,
+    sentenceHtml,
+    rawSentence,
+    options,
+    answer: correctWord,
+    answerKey: tpl.answer.toLowerCase(),
+    structure: tpl.structure,
+    ko: tpl.ko(resolvedSlots),
+    point: tpl.point,
+    isWrongReplay: appState.wrongTemplateIds.includes(tpl.id)
+  };
+}
+
+/**
+ * ============================================================================
+ * 5. UI RENDERING & INTERACTION HANDLERS
+ * ============================================================================
+ */
+function updateHUD() {
+  document.getElementById("stat-total").textContent = `${appState.totalAnswered}문제`;
+  const acc = appState.totalAnswered === 0 ? 0 : Math.round((appState.totalCorrect / appState.totalAnswered) * 100);
+  document.getElementById("stat-accuracy").textContent = `${acc}%`;
+  document.getElementById("stat-streak").textContent = `${appState.streak}연승`;
+  document.getElementById("wrong-count-badge").textContent = appState.wrongTemplateIds.length;
+
+  // Calculate weakest category
+  let worstCat = "데이터 수집중";
+  let highestErrRate = 0;
+  for (const [cat, stat] of Object.entries(appState.categoryStats)) {
+    if (stat.total >= 1 && stat.wrong > 0) {
+      const rate = stat.wrong / stat.total;
+      if (rate > highestErrRate) {
+        highestErrRate = rate;
+        worstCat = cat.replace("전치사 · ", "").replace("접속사 · ", "");
+      }
+    }
+  }
+  document.getElementById("stat-weakness").textContent = worstCat;
+
+  // Mode buttons styling
+  ["mixed", "prep", "conj", "wrong"].forEach(m => {
+    const btn = document.getElementById(`mode-${m}`);
+    if (m === appState.mode) {
+      btn.className = "mode-btn flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-sky-600 text-white shadow flex items-center justify-center gap-1.5";
+    } else {
+      btn.className = "mode-btn flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5";
+    }
+  });
+
+  // Time Attack button styling
+  const taBtn = document.getElementById("btn-time-attack");
+  const taLabel = document.getElementById("time-attack-label");
+  if (appState.timeAttack) {
+    taBtn.classList.add("border-amber-500/50", "bg-amber-500/10", "text-amber-300");
+    taLabel.textContent = "15초 타임어택 ON";
+  } else {
+    taBtn.classList.remove("border-amber-500/50", "bg-amber-500/10", "text-amber-300");
+    taLabel.textContent = "15초 타임어택 OFF";
+  }
+}
+
+function startTimer() {
+  stopTimer();
+  const container = document.getElementById("timer-container");
+  const bar = document.getElementById("timer-bar");
+  const txt = document.getElementById("timer-text");
+
+  if (!appState.timeAttack) {
+    container.classList.add("hidden");
+    txt.classList.add("hidden");
+    return;
+  }
+
+  container.classList.remove("hidden");
+  txt.classList.remove("hidden");
+  timeLeft = 15.0;
+  bar.style.width = "100%";
+  bar.className = "bg-amber-400 h-full transition-all duration-100 ease-linear";
+  txt.textContent = "15.0s";
+
+  timerInterval = setInterval(() => {
+    if (appState.answered) {
+      stopTimer();
+      return;
+    }
+    timeLeft -= 0.1;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      txt.textContent = "0.0s (시간초과)";
+      bar.style.width = "0%";
+      stopTimer();
+      // Auto-submit as timeout (-1)
+      handleAnswer(-1);
+    } else {
+      txt.textContent = `${timeLeft.toFixed(1)}s`;
+      const pct = (timeLeft / 15.0) * 100;
+      bar.style.width = `${pct}%`;
+      if (timeLeft <= 5.0) {
+        bar.className = "bg-rose-500 h-full transition-all duration-100 ease-linear";
+      }
+    }
+  }, 100);
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function renderQuestion() {
+  appState.answered = false;
+  appState.selectedOptionIndex = null;
+  appState.currentQuestion = generateQuestion();
+
+  const q = appState.currentQuestion;
+  document.getElementById("q-number").textContent = `Q #${appState.totalAnswered + 1}`;
+  document.getElementById("q-category-tag").textContent = q.category;
+
+  const replayTag = document.getElementById("q-wrong-replay-tag");
+  if (q.isWrongReplay) {
+    replayTag.classList.remove("hidden");
+  } else {
+    replayTag.classList.add("hidden");
+  }
+
+  document.getElementById("q-sentence").innerHTML = q.sentenceHtml;
+  document.getElementById("explanation-panel").classList.add("hidden");
+
+  const grid = document.getElementById("options-grid");
+  const letters = ["A", "B", "C", "D"];
+  grid.innerHTML = q.options
+    .map(
+      (opt, idx) => `
+      <button id="opt-btn-${idx}" onclick="handleAnswer(${idx})"
+        class="group w-full text-left px-4 py-3.5 sm:py-4 rounded-2xl bg-slate-850 hover:bg-slate-800 border border-slate-700/80 hover:border-sky-500/60 transition-all flex items-center gap-3.5 cursor-pointer active:scale-[0.99]">
+        <span class="w-8 h-8 rounded-xl bg-slate-800 group-hover:bg-sky-500/20 group-hover:text-sky-300 border border-slate-700 flex items-center justify-center font-extrabold text-xs sm:text-sm text-slate-300 transition shrink-0">
+          ${letters[idx]}
+        </span>
+        <span class="text-base sm:text-lg font-bold text-slate-100 tracking-wide">${opt.text}</span>
+      </button>
+    `
+    )
+    .join("");
+
+  startTimer();
+}
+
+function handleAnswer(selectedIndex) {
+  if (appState.answered) return;
+  appState.answered = true;
+  appState.selectedOptionIndex = selectedIndex;
+  stopTimer();
+
+  const q = appState.currentQuestion;
+  const isTimeout = selectedIndex === -1;
+  const chosenOption = isTimeout ? null : q.options[selectedIndex];
+  const isCorrect = chosenOption ? chosenOption.isCorrect : false;
+
+  // Update stats
+  appState.totalAnswered += 1;
+  if (!appState.categoryStats[q.category]) {
+    appState.categoryStats[q.category] = { total: 0, wrong: 0 };
+  }
+  appState.categoryStats[q.category].total += 1;
+
+  if (isCorrect) {
+    appState.totalCorrect += 1;
+    appState.streak += 1;
+    if (appState.streak > appState.bestStreak) appState.bestStreak = appState.streak;
+    // Remove from wrong list if mastered
+    appState.wrongTemplateIds = appState.wrongTemplateIds.filter(id => id !== q.templateId);
+  } else {
+    appState.streak = 0;
+    appState.categoryStats[q.category].wrong += 1;
+    if (!appState.wrongTemplateIds.includes(q.templateId)) {
+      appState.wrongTemplateIds.push(q.templateId);
+    }
+  }
+
+  saveState();
+  updateHUD();
+
+  // Fill blank slot visually
+  const blankEl = document.getElementById("blank-display");
+  if (blankEl) {
+    blankEl.textContent = q.answer;
+    blankEl.classList.add(isCorrect ? "answered-correct" : "answered-wrong");
+  }
+
+  // Highlight option buttons
+  const letters = ["A", "B", "C", "D"];
+  q.options.forEach((opt, idx) => {
+    const btn = document.getElementById(`opt-btn-${idx}`);
+    btn.disabled = true;
+    btn.classList.remove("hover:bg-slate-800", "hover:border-sky-500/60", "cursor-pointer");
+
+    if (opt.isCorrect) {
+      btn.className = "w-full text-left px-4 py-3.5 sm:py-4 rounded-2xl bg-emerald-950/60 border-2 border-emerald-500 flex items-center justify-between gap-3";
+      btn.innerHTML = `
+        <div class="flex items-center gap-3.5">
+          <span class="w-8 h-8 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-extrabold text-xs sm:text-sm shrink-0">${letters[idx]}</span>
+          <span class="text-base sm:text-lg font-extrabold text-emerald-300">${opt.text}</span>
+        </div>
+        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300">정답</span>
+      `;
+    } else if (idx === selectedIndex) {
+      btn.className = "w-full text-left px-4 py-3.5 sm:py-4 rounded-2xl bg-rose-950/60 border-2 border-rose-500 flex items-center justify-between gap-3";
+      btn.innerHTML = `
+        <div class="flex items-center gap-3.5">
+          <span class="w-8 h-8 rounded-xl bg-rose-500 text-white flex items-center justify-center font-extrabold text-xs sm:text-sm shrink-0">${letters[idx]}</span>
+          <span class="text-base sm:text-lg font-bold text-rose-300 line-through">${opt.text}</span>
+        </div>
+        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300">선택 오답</span>
+      `;
+    } else {
+      btn.className = "w-full text-left px-4 py-3.5 sm:py-4 rounded-2xl bg-slate-900/50 border border-slate-800 opacity-55 flex items-center gap-3.5";
+    }
+  });
+
+  // Populate Explanation Panel
+  const expPanel = document.getElementById("explanation-panel");
+  const resIcon = document.getElementById("result-icon");
+  const resTitle = document.getElementById("result-title");
+
+  if (isCorrect) {
+    resIcon.className = "w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0 font-extrabold text-lg";
+    resIcon.textContent = "✓";
+    resTitle.className = "text-base sm:text-lg font-extrabold text-emerald-400";
+    resTitle.textContent = `정답입니다! (${q.answer})`;
+  } else {
+    resIcon.className = "w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center shrink-0 font-extrabold text-lg";
+    resIcon.textContent = "✕";
+    resTitle.className = "text-base sm:text-lg font-extrabold text-rose-400";
+    resTitle.textContent = isTimeout ? `시간 초과! 정답은 [${q.answer}]` : `오답입니다! 정답은 [${q.answer}]`;
+  }
+
+  const ansMeta = LEXICON[q.answerKey] || { freq: "핵심 기출", pos: "", mean: "" };
+  document.getElementById("freq-badge").textContent = ansMeta.freq;
+  document.getElementById("structure-rule").textContent = q.structure;
+  document.getElementById("q-translation").textContent = q.ko;
+  document.getElementById("q-core-point").textContent = `💡 핵심 포인트: ${q.point}`;
+
+  // Build A/B/C/D breakdown
+  const breakdownEl = document.getElementById("options-breakdown");
+  breakdownEl.innerHTML = q.options
+    .map((opt, idx) => {
+      const info = LEXICON[opt.rawKey] || {
+        pos: "어휘/기능어",
+        mean: "문맥·품사 불일치 보기",
+        freq: "기출 보기",
+        note: "빈칸의 문법적 자리(명사구/절) 또는 의미와 맞지 않아 소거합니다."
+      };
+      const badgeClass = opt.isCorrect
+        ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+        : "bg-slate-800 text-slate-400 border-slate-700";
+      const cardBorder = opt.isCorrect
+        ? "border-emerald-500/40 bg-emerald-950/20"
+        : idx === selectedIndex
+        ? "border-rose-500/40 bg-rose-950/20"
+        : "border-slate-800 bg-slate-850/60";
+
+      return `
+        <div class="rounded-2xl border ${cardBorder} p-3 flex flex-col justify-between gap-1">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-200">${letters[idx]}</span>
+              <span class="font-bold text-sm text-white">${opt.text}</span>
+              <span class="text-[11px] font-semibold text-sky-400">[${info.pos}]</span>
+            </div>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${badgeClass}">
+              ${info.freq}
+            </span>
+          </div>
+          <p class="text-xs text-slate-300 font-medium">${info.mean}</p>
+          <p class="text-[11px] text-slate-400 leading-relaxed">${info.note}</p>
+        </div>
+      `;
+    })
+    .join("");
+
+  expPanel.classList.remove("hidden");
+}
+
+function nextQuestion() {
+  renderQuestion();
+}
+
+function setMode(newMode) {
+  if (newMode === "wrong" && appState.wrongTemplateIds.length === 0) {
+    // Show brief friendly toast inside banner instead of alert
+    const banner = document.getElementById("reset-confirm-bar");
+    banner.classList.remove("hidden");
+    banner.innerHTML = `
+      <p class="text-xs sm:text-sm text-amber-300 font-medium">현재 오답 노트에 쌓인 문항이 없습니다! 실전 혼합 또는 집중 모드에서 문제를 먼저 풀어보세요.</p>
+      <button onclick="cancelResetStats()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer shrink-0">확인</button>
+    `;
+    return;
+  }
+  cancelResetStats();
+  appState.mode = newMode;
+  saveState();
+  updateHUD();
+  renderQuestion();
+}
+
+function toggleTimeAttack() {
+  appState.timeAttack = !appState.timeAttack;
+  saveState();
+  updateHUD();
+  if (!appState.answered) {
+    startTimer();
+  }
+}
+
+function confirmResetStats() {
+  const banner = document.getElementById("reset-confirm-bar");
+  banner.classList.remove("hidden");
+  banner.innerHTML = `
+    <p class="text-xs sm:text-sm text-rose-200 font-medium">누적 풀이 통계와 오답 노트를 모두 초기화할까요?</p>
+    <div class="flex items-center gap-2 shrink-0">
+      <button onclick="executeResetStats()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">초기화 실행</button>
+      <button onclick="cancelResetStats()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">취소</button>
+    </div>
+  `;
+}
+
+function cancelResetStats() {
+  document.getElementById("reset-confirm-bar").classList.add("hidden");
+}
+
+function executeResetStats() {
+  appState.totalAnswered = 0;
+  appState.totalCorrect = 0;
+  appState.streak = 0;
+  appState.bestStreak = 0;
+  appState.categoryStats = {};
+  appState.wrongTemplateIds = [];
+  if (appState.mode === "wrong") appState.mode = "mixed";
+  saveState();
+  cancelResetStats();
+  updateHUD();
+  renderQuestion();
+}
+
+/**
+ * ============================================================================
+ * 6. KEYBOARD SHORTCUTS (1-4 / A-D to select, Enter/Space for Next)
+ * ============================================================================
+ */
+document.addEventListener("keydown", (e) => {
+  // Ignore shortcuts when modal is open or typing in search input
+  const modal = document.getElementById("cheatsheet-modal");
+  if (!modal.classList.contains("hidden")) {
+    if (e.key === "Escape") closeCheatsheet();
+    return;
+  }
+
+  const key = e.key.toLowerCase();
+
+  if (!appState.answered) {
+    if (key === "1" || key === "a") handleAnswer(0);
+    else if (key === "2" || key === "b") handleAnswer(1);
+    else if (key === "3" || key === "c") handleAnswer(2);
+    else if (key === "4" || key === "d") handleAnswer(3);
+  } else {
+    if (key === "enter" || key === " ") {
+      e.preventDefault();
+      nextQuestion();
+    }
+  }
+});
+
+/**
+ * ============================================================================
+ * 7. PDF CORE CHEAT SHEET MODAL
+ * ============================================================================
+ */
+let currentSheetTab = "prep";
+
+function openCheatsheet() {
+  document.getElementById("cheatsheet-modal").classList.remove("hidden");
+  renderCheatsheetContent();
+}
+
+function closeCheatsheet() {
+  document.getElementById("cheatsheet-modal").classList.add("hidden");
+}
+
+function switchSheetTab(tab) {
+  currentSheetTab = tab;
+  ["prep", "conj", "trap"].forEach(t => {
+    const el = document.getElementById(`sheet-tab-${t}`);
+    if (t === tab) {
+      el.className = "sheet-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white whitespace-nowrap cursor-pointer";
+    } else {
+      el.className = "sheet-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap cursor-pointer";
+    }
+  });
+  renderCheatsheetContent();
+}
+
+function renderCheatsheetContent() {
+  const query = (document.getElementById("sheet-search").value || "").trim().toLowerCase();
+  const body = document.getElementById("cheatsheet-body");
+
+  if (currentSheetTab === "prep") {
+    const sections = [
+      {
+        title: "⏱ 시간 · 시점 · 기간 전치사 (PDF 1페이지 핵심)",
+        highlight: "핵심 비교: by(완료 기한: submit by Tuesday) vs until(상태 지속: open until 8) | for(숫자+단위기간: for 6 years) vs during(기간 명사: during the holidays) vs within(기간/범위 이내: within 3 days)",
+        items: [
+          ["at / on / in", "시각·하루 미만(at) / 요일·날짜·하루(on) / 월·연도·하루 이상·~후에(in)"],
+          ["by / until", "by: ~까지(완료 기한) / until: ~까지 계속(동작·상태 지속)"],
+          ["for / during / within", "for: ~동안(숫자+시간단위) / during: ~동안(특정 기간 명사) / within: ~이내에"],
+          ["over / throughout", "~하는 내내, ~에 걸쳐 (over the winter months / throughout the year)"],
+          ["before / prior to / ahead of", "~전에, ~에 앞서 (prior to the launch / ahead of the busy season)"],
+          ["after / following / subsequent to", "~후에, ~직후에 (following the review / subsequent to the merger)"],
+          ["upon / as of / effective / pending", "upon(~하자마자) / as of·effective(~일자로, ~부로) / pending(~이 날 때까지, 미결인)"],
+          ["since / from / toward", "since(~이래로 계속) / from(~부터) / toward(~무렵에, ~쪽으로)"]
+        ]
+      },
+      {
+        title: "📍 장소 · 위치 · 방향 전치사 (PDF 1페이지)",
+        highlight: "핵심 비교: across(지역 전역/가로질러) vs along(길·강·해안 선을 따라) | between(2개 사이) vs among(3개 이상 사이)",
+        items: [
+          ["across / throughout", "~전역에, 도처에, ~을 가로질러 (across the region)"],
+          ["along", "~을 따라 (+ 선 형태의 길·강·해안: along the road/coast)"],
+          ["through / into / onto / past", "through(~을 통과하여, 매체·수단, 과정) / into(~안으로) / onto(~위로) / past(~을 지나)"],
+          ["opposite / across from", "~의 맞은편에 (opposite the station / across from the pharmacy)"],
+          ["adjacent to / next to / beside", "~에 인접한, ~옆에 (주의: beside는 옆에, besides는 ~외에도)"],
+          ["between / among / beyond", "between(둘 사이) / among(셋 이상 사이) / beyond(~너머, 한계·기대를 넘어)"],
+          ["above / over / below / under / beneath", "~위에(above/over) / ~아래에(below/under/beneath)"]
+        ]
+      },
+      {
+        title: "💡 이유 · 양보 · 제외 · 부가 · 기타 전치사 (PDF 2페이지)",
+        highlight: "전치사 뒤에는 반드시 명사구/동명사! 절(S+V)이 오면 접속사를 선택해야 합니다.",
+        items: [
+          ["이유 (~때문에)", "because of, due to, owing to, on account of, thanks to(~덕분에), as a result of"],
+          ["양보 (~에도 불구하고)", "despite, in spite of, notwithstanding (+ 명사구만 가능! 절이 오면 although)"],
+          ["제외 (~을 제외하고)", "except (for), excluding, barring, but, minus, other than, without(~없이)"],
+          ["부가 (~외에도, ~에 더하여)", "in addition to, besides, aside from, apart from, plus, on top of, along with, including"],
+          ["대체 · 동반", "instead of, in place of (~대신에) / with, along with, alongside (~와 함께)"],
+          ["주제 · 관련 (~에 관하여)", "regarding, concerning, pertaining to, with regard to, in/with respect to, as to, as for"],
+          ["고려 · 근거 · 일치", "given, considering, in light of (~을 고려하면) / according to, in accordance with (~에 따라)"],
+          ["기타 빈출 숙어", "regardless of(~와 상관없이), depending on(~에 따라), on behalf of(~을 대표하여), unlike(~와 달리)"]
+        ]
+      }
+    ];
+
+    body.innerHTML = sections
+      .map(sec => {
+        const filtered = sec.items.filter(
+          ([k, v]) => k.toLowerCase().includes(query) || v.toLowerCase().includes(query)
+        );
+        if (filtered.length === 0) return "";
+        return `
+          <div class="bg-slate-850 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <h3 class="font-extrabold text-sky-400 text-sm sm:text-base">${sec.title}</h3>
+            <div class="text-xs bg-sky-500/10 border border-sky-500/20 text-sky-200 rounded-xl px-3 py-2">
+              ${sec.highlight}
+            </div>
+            <div class="divide-y divide-slate-800">
+              ${filtered
+                .map(
+                  ([k, v]) => `
+                  <div class="py-2 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+                    <span class="font-bold text-white sm:w-56 shrink-0">${k}</span>
+                    <span class="text-xs sm:text-sm text-slate-300">${v}</span>
+                  </div>
+                `
+                )
+                .join("")}
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  } else if (currentSheetTab === "conj") {
+    const rules = [
+      {
+        badge: "규칙 ①",
+        title: "명사(선행사) + 관계대명사 (who, whom, which, that) + 불완전절",
+        desc: "선행사가 앞에 있고, 뒤에 주어나 목적어가 빠진 불완전한 절이 이어집니다."
+      },
+      {
+        badge: "규칙 ②",
+        title: "명사(선행사) 없음 + 복합관계대명사 (whoever, whichever, whatever, what) + 불완전절",
+        desc: "whoever = anyone who(~한 누구든), whichever/whatever = anything which(~한 무엇이든), what = the thing which(~한 것). 문장 전체에서 명사절 역할."
+      },
+      {
+        badge: "규칙 ③",
+        title: "명사(선행사) + 소유격 관계대명사 (whose) + 무관사 명사",
+        desc: "선행사와 뒤 명사가 소유 관계('선행사의 ~')를 이루며 바로 뒤에 관사 없는 명사가 옵니다."
+      },
+      {
+        badge: "규칙 ④",
+        title: "선행사 유무 무관 + 관계부사 (when, where, why, how) + 완전절",
+        desc: "전치사+관계대명사 역할이므로 뒤에 주어·동사·목적어가 모두 갖춰진 완전한 절이 옵니다."
+      },
+      {
+        badge: "규칙 ⑤",
+        title: "동사 + 명사절 접속사 (that, whether) + 완전절",
+        desc: "주의: '~인지 아닌지' 뜻일 때 동사 목적어 자리엔 if/whether 모두 가능하나, 주어 자리나 전치사 뒤에는 whether만 가능!"
+      },
+      {
+        badge: "복합관계부사",
+        title: "however + 형용사/부사 + 주어 + 동사 (= no matter how)",
+        desc: "'아무리 ~할지라도' 뜻일 때 however 바로 뒤에 형용사나 부사가 먼저 나오는 어순이 핵심 출제 포인트입니다."
+      }
+    ];
+
+    const conjGroups = [
+      ["시간 부사절 (will 불가!)", "before, after, since(~한 이래로), while(~하는 동안), when, whenever(~할 때마다), until, by the time(~할 때까지는), once(일단 ~하면), as soon as(~하자마자)"],
+      ["조건 부사절 (will 불가!)", "if, unless(= if not), provided (that), providing (that), assuming (that), as long as(~하는 한), in case (that), in the event (that), only if, on condition that"],
+      ["이유 · 양보 · 목적 부사절", "이유: because, since, as, now that(이제 ~이므로), in that(~라는 점에서) / 양보·대조: although, even though, though, even if, while, whereas(~인 반면에) / 목적: so that, in order that (+ can/may)"],
+      ["상관접속사 짝 맞추기", "both A and B / either A or B / neither A nor B / not only A but also B / not A but B / whether A or B / B as well as A (짝 없이 단독, 앞 주어 B에 수일치)"]
+    ];
+
+    body.innerHTML = `
+      <div class="bg-slate-850 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h3 class="font-extrabold text-emerald-400 text-sm sm:text-base">⚡ 문법적 자리 규칙 5가지 + 복합관계부사 (PDF 3~4페이지)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          ${rules
+            .filter(r => r.title.toLowerCase().includes(query) || r.desc.toLowerCase().includes(query))
+            .map(
+              r => `
+              <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+                <span class="inline-block px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-extrabold mb-1">${r.badge}</span>
+                <div class="font-bold text-xs sm:text-sm text-white mb-1">${r.title}</div>
+                <p class="text-xs text-slate-400 leading-relaxed">${r.desc}</p>
+              </div>
+            `
+            )
+            .join("")}
+        </div>
+      </div>
+
+      <div class="bg-slate-850 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+        <h3 class="font-extrabold text-sky-400 text-sm sm:text-base">🔗 부사절 접속사 & 상관접속사 총정리</h3>
+        <div class="divide-y divide-slate-800">
+          ${conjGroups
+            .filter(([k, v]) => k.toLowerCase().includes(query) || v.toLowerCase().includes(query))
+            .map(
+              ([k, v]) => `
+              <div class="py-2.5 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+                <span class="font-bold text-amber-300 sm:w-52 shrink-0 text-xs sm:text-sm">${k}</span>
+                <span class="text-xs sm:text-sm text-slate-300 leading-relaxed">${v}</span>
+              </div>
+            `
+            )
+            .join("")}
+        </div>
+      </div>
+    `;
+  } else {
+    // Tab 3: Corpus Frequency & Trap Elimination
+    body.innerHTML = `
+      <div class="bg-slate-850 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h3 class="font-extrabold text-amber-400 text-sm sm:text-base">📊 기출 코퍼스(6권 55회) 정답 TOP 랭킹</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+            <div class="font-extrabold text-sky-400 mb-1.5">전치사 TOP (총 229문항)</div>
+            <p class="text-slate-300 leading-relaxed">
+              1위 <b>for</b> (17회)<br/>
+              2위 <b>during</b> (15회)<br/>
+              3위 <b>within</b> (12회)<br/>
+              4위 <b>by</b> (10회), <b>before</b> (10회)<br/>
+              6위 <b>over</b> (9회), <b>at</b> (9회)<br/>
+              8위 <b>after / despite / because of</b> (8회)
+            </p>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+            <div class="font-extrabold text-emerald-400 mb-1.5">접속사 TOP (총 112문항)</div>
+            <p class="text-slate-300 leading-relaxed">
+              1위 <b>while</b> (8회), <b>if</b> (8회)<br/>
+              3위 <b>because</b> (7회)<br/>
+              4위 <b>although</b> (6회), <b>whenever</b> (6회)<br/>
+              6위 <b>when</b> (5회), <b>after</b> (5회)<br/>
+              8위 <b>since / until / whether / so / even though / once / as soon as</b> (4회)
+            </p>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+            <div class="font-extrabold text-purple-400 mb-1.5">상관 · 접속부사 특징</div>
+            <p class="text-slate-300 leading-relaxed">
+              • 상관접속사 1위: <b>as well as</b> (7회), either (3회), both (3회)<br/>
+              • 접속부사 40문항 중 <b>38문항이 파트 6 출제(95%)</b>!<br/>
+              • 파트 5에서 빈칸 뒤에 절(S+V)이 이어지면 접속부사는 즉시 소거!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-rose-950/25 border border-rose-500/30 rounded-2xl p-4 space-y-2.5">
+        <h3 class="font-extrabold text-rose-400 text-sm sm:text-base">🚫 파트 5 "보기 전용(정답 0회)" 소거 함정 리스트</h3>
+        <p class="text-xs text-slate-300">아래 단어들은 기출 코퍼스에서 오답 보기로만 반복 출제되었습니다. 특히 <b>접속부사 보기 전용</b>은 절 연결 자리에 나오면 100% 소거 대상입니다.</p>
+        <div class="space-y-2 text-xs">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+            <div class="font-bold text-rose-300 mb-1">1) 접속부사 보기 전용 (25낱말 — 절 연결 불가, 파트 5 소거 1순위)</div>
+            <p class="text-slate-300 leading-relaxed">
+              <b>instead</b>(22회), <b>nevertheless</b>(15회), <b>for example</b>(14회), <b>then</b>(14회), <b>likewise</b>(13회), <b>similarly</b>(13회), <b>otherwise</b>(11회), <b>after all</b>(10회), if not(7회), for instance(6회), on the other hand(6회), even so(5회), overall(5회), above all, accordingly, in that case, indeed, on the contrary, if so, in other words, namely, in contrast, meanwhile, in effect, on the whole
+            </p>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+            <div class="font-bold text-amber-300 mb-1">2) 전치사 보기 전용 (38낱말 — 고빈도 정답 단어와 구별해 소거)</div>
+            <p class="text-slate-300 leading-relaxed">
+              <b>beside</b>(12회), <b>inside</b>(12회), <b>onto</b>(11회), <b>without</b>(11회), <b>above</b>(10회), <b>against</b>(10회), <b>near</b>(10회), like(9회), around(8회), considering(8회), effective(8회), except for(8회), past(8회), off(6회), behind(5회), below(3회), beneath(3회), ahead of, in case of, in front of, other than, plus, together with, across from, amid, apart from, as for, as of, aside from, concerning, contrary to, depending on, excluding, on behalf of, on top of, outside, pending, up to
+            </p>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+/**
+ * ============================================================================
+ * 8. INITIALIZATION
+ * ============================================================================
+ */
+window.onload = function () {
+  loadState();
+  updateHUD();
+  renderQuestion();
+};
+</script>
+</body>
+</html>
