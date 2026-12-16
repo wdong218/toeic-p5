@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="ko" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>전접부(전치사·접속사·접속부사) 퀴즈</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'Apple SD Gothic Neo', 'Malgun Gothic', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* 커스텀 스크롤바 및 미세 전환 효과 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+    .kbd-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-indigo-500/20">
+
+  <!-- 최상단 헤더 -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold shrink-0">전</span>
+        <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">전접부 퀴즈</h1>
+        <span class="hidden sm:inline-block text-xs text-slate-400 dark:text-slate-500 font-medium">PDF 전용</span>
+      </div>
+
+      <!-- 상단 탭 전환 -->
+      <nav class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <button id="tab-quiz" onclick="switchTab('quiz')" class="px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm">
+          퀴즈 풀기
+        </button>
+        <button id="tab-table" onclick="switchTab('table')" class="px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          PDF 단어 정리표
+        </button>
+      </nav>
+
+      <!-- 다크/라이트 테마 토글 -->
+      <button id="theme-toggle" onclick="toggleTheme()" aria-label="테마 전환" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0">
+        <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== [탭 1: 퀴즈 풀기] ==================== -->
+    <section id="view-quiz" class="space-y-5">
+
+      <!-- 설정 바 (모드/필터 & 문항 수) -->
+      <div id="quiz-controls" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <!-- 모드/필터 선택 -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">출제 범위</div>
+            <div id="mode-buttons" class="flex flex-wrap gap-1.5">
+              <!-- JS로 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 문항 수 선택 + 시작/재시작 -->
+          <div class="flex flex-wrap items-end gap-3">
+            <div class="space-y-1.5">
+              <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">문항 수</div>
+              <div id="count-buttons" class="flex items-center gap-1.5">
+                <!-- JS로 렌더링 -->
+              </div>
+            </div>
+            <button onclick="startQuiz()" class="h-9 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold transition-colors shadow-sm">
+              새 퀴즈 시작
+            </button>
+          </div>
+        </div>
+
+        <!-- 진행률 및 실시간 점수 HUD -->
+        <div id="quiz-hud" class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 font-semibold">
+              <span id="hud-progress-text" class="text-slate-900 dark:text-white">1 / 20</span>
+              <span id="hud-mode-badge" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium">전체</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-medium">
+              <span class="text-emerald-600 dark:text-emerald-400">완정답 <strong id="hud-perfect" class="font-bold">0</strong></span>
+              <span class="text-slate-600 dark:text-slate-300">뜻 정답 <strong id="hud-meaning" class="font-bold">0</strong></span>
+              <span class="text-slate-600 dark:text-slate-300">품사 정답 <strong id="hud-pos" class="font-bold">0</strong></span>
+            </div>
+          </div>
+          <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="hud-progress-bar" class="h-full bg-slate-900 dark:bg-slate-100 transition-all duration-300 rounded-full" style="width: 5%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 퀴즈 문제 영역 -->
+      <div id="quiz-stage" class="space-y-5">
+        <!-- 출제 단어 카드 -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-8 sm:py-10 text-center shadow-sm relative">
+          <div class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Word</div>
+          <div id="question-word" class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white break-words">
+            before
+          </div>
+          <!-- 채점 결과 배지 (채점 후 표시) -->
+          <div id="result-badge-wrap" class="mt-4 hidden">
+            <span id="result-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-bold"></span>
+          </div>
+        </div>
+
+        <!-- 중단 2단 좌우 분할 레이아웃 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+          <!-- 왼쪽 패널: 뜻·용법 5지선다 -->
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3.5">
+              <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                <span>뜻 · 핵심 용법</span>
+                <span class="text-xs font-normal text-slate-400 dark:text-slate-500">5지선다</span>
+              </h2>
+              <span class="hidden sm:inline-flex items-center gap-1 text-[11px] text-slate-400 dark:text-slate-500">
+                단축키 <kbd class="kbd-badge px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">1</kbd>–<kbd class="kbd-badge px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">5</kbd>
+              </span>
+            </div>
+            <div id="meaning-options" class="space-y-2.5">
+              <!-- JS로 5개 버튼 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 오른쪽 패널: 품사 4지선다 -->
+          <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3.5">
+              <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                <span>품사 구분</span>
+                <span class="text-xs font-normal text-slate-400 dark:text-slate-500">4지선다</span>
+              </h2>
+              <span class="hidden sm:inline-flex items-center gap-1 text-[11px] text-slate-400 dark:text-slate-500">
+                단축키 <kbd class="kbd-badge px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">Q</kbd><kbd class="kbd-badge px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">W</kbd><kbd class="kbd-badge px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">E</kbd><kbd class="kbd-badge px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">R</kbd>
+              </span>
+            </div>
+            <div id="pos-options" class="grid grid-cols-2 lg:grid-cols-1 gap-2.5">
+              <!-- JS로 4개 버튼 고정 렌더링 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 채점 후 PDF 해설 박스 -->
+        <div id="explanation-box" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span id="exp-category" class="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold"></span>
+            <span id="exp-pos-tag" class="px-2.5 py-0.5 rounded-lg text-xs font-bold"></span>
+          </div>
+          <p id="exp-meaning" class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mb-1.5"></p>
+          <p id="exp-note" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <!-- 하단 액션 영역 -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+          <!-- 즉시 채점 토글 -->
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            <input id="auto-grade-toggle" type="checkbox" class="w-4 h-4 rounded border-slate-300 dark:border-slate-700 text-slate-900 focus:ring-slate-500" />
+            <span>둘 다 선택 시 즉시 채점</span>
+          </label>
+
+          <!-- 정답 확인 / 다음 문제 버튼 -->
+          <div class="flex items-center gap-2.5">
+            <button id="btn-submit" onclick="submitAnswer()" disabled class="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 dark:bg-slate-100 dark:hover:bg-white dark:disabled:bg-slate-800 text-white disabled:text-slate-400 dark:text-slate-900 dark:disabled:text-slate-500 text-sm font-bold transition-all shadow-sm disabled:shadow-none cursor-pointer disabled:cursor-not-allowed">
+              정답 확인 <span class="hidden sm:inline font-normal opacity-75 ml-1">(Enter)</span>
+            </button>
+            <button id="btn-next" onclick="nextQuestion()" class="hidden flex-1 sm:flex-none px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-all shadow-sm">
+              다음 문제 <span class="hidden sm:inline font-normal opacity-80 ml-1">(Enter / Space)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== [결과 화면 & 오답 복습] ==================== -->
+      <div id="quiz-result" class="hidden space-y-5">
+        <!-- 성적 요약 카드 -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">퀴즈 결과 요약</h2>
+              <p id="res-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5"></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-retry-wrong" onclick="retryWrongOnly()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold transition-colors shadow-sm">
+                오답만 다시 풀기
+              </button>
+              <button onclick="startQuiz()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold transition-colors shadow-sm">
+                같은 설정으로 다시 풀기
+              </button>
+            </div>
+          </div>
+
+          <!-- 3대 정답률 지표 -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-4 pt-5">
+            <div class="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-center">
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400">완정답률</div>
+              <div id="res-perfect-rate" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0%</div>
+              <div id="res-perfect-count" class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">0 / 0</div>
+            </div>
+            <div class="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-center">
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400">뜻 정답률</div>
+              <div id="res-meaning-rate" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">0%</div>
+              <div id="res-meaning-count" class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">0 / 0</div>
+            </div>
+            <div class="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-center">
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400">품사 정답률</div>
+              <div id="res-pos-rate" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">0%</div>
+              <div id="res-pos-count" class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">0 / 0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 품사별 정답률 표 -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-3">품사별 정답률</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 px-3 font-semibold">품사</th>
+                  <th class="py-2.5 px-3 font-semibold">출제 수</th>
+                  <th class="py-2.5 px-3 font-semibold">완정답</th>
+                  <th class="py-2.5 px-3 font-semibold">뜻 정답</th>
+                  <th class="py-2.5 px-3 font-semibold">품사 정답</th>
+                </tr>
+              </thead>
+              <tbody id="res-pos-table" class="divide-y divide-slate-100 dark:divide-slate-800/80">
+                <!-- JS 렌더링 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 틀린 문제 목록 -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">오답 노트 (부분 오답 포함)</h3>
+            <span id="res-wrong-count-badge" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
+          </div>
+          <div id="res-wrong-empty" class="hidden py-8 text-center text-sm text-emerald-600 dark:text-emerald-400 font-semibold">
+            틀린 문제가 없습니다. 모든 문항을 완정답으로 통과했습니다.
+          </div>
+          <div id="res-wrong-table-wrap" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 px-3 font-semibold w-32">단어</th>
+                  <th class="py-2.5 px-3 font-semibold">내 선택 (뜻 / 품사)</th>
+                  <th class="py-2.5 px-3 font-semibold">정답 (뜻 / 품사)</th>
+                  <th class="py-2.5 px-3 font-semibold">PDF 해설</th>
+                </tr>
+              </thead>
+              <tbody id="res-wrong-table" class="divide-y divide-slate-100 dark:divide-slate-800/80">
+                <!-- JS 렌더링 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== [탭 2: PDF 단어 정리표] ==================== -->
+    <section id="view-table" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div id="table-filter-buttons" class="flex flex-wrap gap-1.5">
+            <!-- JS 렌더링 -->
+          </div>
+          <div class="relative w-full sm:w-64">
+            <input id="table-search" type="text" oninput="renderWordTable()" placeholder="단어, 뜻, 분류 검색..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-400 dark:focus:ring-slate-600" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="text-xs text-slate-500 dark:text-slate-400">
+          총 <strong id="table-count" class="text-slate-900 dark:text-white">0</strong>개 항목 (PDF 수록 내용 100%)
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <th class="py-3 px-4 font-semibold w-40">단어</th>
+                <th class="py-3 px-4 font-semibold w-24">품사</th>
+                <th class="py-3 px-4 font-semibold w-36">분류</th>
+                <th class="py-3 px-4 font-semibold">뜻 · 핵심 용법</th>
+              </tr>
+            </thead>
+            <tbody id="word-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <!-- JS 렌더링 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       1. PDF 전용 출제 데이터 (외부 단어/뜻 추가 금지)
+       ========================================================================= */
+    const POS_LIST = ['전치사', '접속사', '접속부사', '전접 둘다'];
+    const POS_KEYS = ['Q', 'W', 'E', 'R'];
+
+    const RAW_DATA = [
+      // ---------------- 1) 전접 둘다 (6개) ----------------
+      { word: 'before', pos: '전접 둘다', category: '전치사·접속사 > 시점·시간', meaning: '(전) ~전에 [시점] / (접) ~하기 전 [시간]', note: '명사 앞에서는 전치사(시점), 주어+동사 앞에서는 접속사(시간)' },
+      { word: 'after', pos: '전접 둘다', category: '전치사·접속사 > 시점·시간', meaning: '(전) ~후에 [시점] / (접) ~한 이후 [시간]', note: '명사 앞 전치사(시점), 절 앞 접속사(시간)' },
+      { word: 'since', pos: '전접 둘다', category: '전치사·접속사 > 시점·시간·이유', meaning: '(전) ~이래로 [시점] / (접) ~한 이래로 [시간], ~이기 때문에 [이유]', note: '전치사는 시점(~이래로)만, 접속사는 시간(~한 이래로)과 이유(~이기 때문에) 모두 가능' },
+      { word: 'until', pos: '전접 둘다', category: '전치사·접속사 > 시점·시간', meaning: '(전) ~까지(지속) [시점] / (접) ~할 때까지 [시간]', note: '동작·상태의 지속을 나타냄 (완료 시점의 by와 구별)' },
+      { word: 'as', pos: '전접 둘다', category: '전치사·접속사 > 역할·이유·시간', meaning: '(전) ~로서(+역할) / (접) ~이기 때문에 [이유], (마침) ~할 때 [시간]', note: '전치사로는 역할/자격(~로서), 접속사로는 이유와 시간 용법' },
+      { word: 'considering', pos: '전접 둘다', category: '전치사·접속사 > 기타·조건', meaning: '(전) ~을 고려할 때, ~을 고려하여 / (접) considering (that) ~을 고려할 때 [조건]', note: '명사 앞 전치사, that절(that 생략 가능) 앞 조건 접속사' },
+
+      // ---------------- 2) 전치사 (PDF 1~2페이지) ----------------
+      { word: 'at', pos: '전치사', category: '전치사 > 시간·장소', meaning: '(시간) 시각·시점(하루 미만) / (장소) 일반적인 모든 장소', note: '하루 미만의 구체적 시각·시점 및 일반적인 모든 장소에 사용' },
+      { word: 'on', pos: '전치사', category: '전치사 > 시간·장소·기타', meaning: '(시간) 요일·날짜(하루) / (장소) ~의 표면 위에 / (기타) ~에 관하여', note: '하루 단위(요일·날짜), 접촉한 표면 위, 주제(~에 관하여) 용법' },
+      { word: 'in', pos: '전치사', category: '전치사 > 시간·장소·기간', meaning: '(시간) 달·년도(하루 이상) / (장소) 장소 안에, 넓은 지역 / (기간) ~후에', note: '하루 이상(달·년도), 내부/넓은 지역, 기간 경과(~후에)' },
+      { word: 'prior to', pos: '전치사', category: '전치사 > 시점', meaning: '~전에 (시점)', note: '시점을 나타내는 전치사 (뒤에 명사/동명사)' },
+      { word: 'following', pos: '전치사', category: '전치사 > 시점', meaning: '~후에 (시점)', note: '분사형 전치사로 시점(~후에)을 나타냄' },
+      { word: 'subsequent to', pos: '전치사', category: '전치사 > 시점', meaning: '~후에 (시점)', note: '전치사구로 시점(~후에)을 나타냄 (접속부사 subsequently와 구별)' },
+      { word: 'by', pos: '전치사', category: '전치사 > 시점·위치·수단', meaning: '~까지(완료/시점), ~옆에(지점), ~로(수단), ~만큼(양), ~에 의해(수동)', note: 'PDF 5대 용법: ①~전까지(완료+시점, until 지속과 구별) ②~옆에 ③~로(수단) ④~만큼(양/%) ⑤수동태(~에 의해)' },
+      { word: 'ahead of', pos: '전치사', category: '전치사 > 시점', meaning: '~에 앞서 (시간, 공간)', note: '시간적·공간적으로 앞서 있음을 나타내는 전치사' },
+      { word: 'from', pos: '전치사', category: '전치사 > 시점·방향', meaning: '~부터 (from A to B), ~에서부터 (방향)', note: '출발 시점(from A to B) 및 출발 방향(~에서부터)' },
+      { word: 'toward(s)', pos: '전치사', category: '전치사 > 시점·방향', meaning: '~무렵에 (시점), ~쪽으로 (방향)', note: '시점(~무렵에)과 방향(~쪽으로) 용법' },
+      { word: 'upon', pos: '전치사', category: '전치사 > 시점', meaning: '~하자마자 (시점)', note: '명사/동명사 앞에서 ~하자마자 (접속사 once / as soon as와 구별)' },
+      { word: 'as of', pos: '전치사', category: '전치사 > 시점', meaning: '~일자로 (+날짜)', note: '특정 날짜를 기점으로 효력이 발생함을 나타냄' },
+      { word: 'effective (on)', pos: '전치사', category: '전치사 > 시점', meaning: '~일자로 (+날짜)', note: '특정 날짜 기준 효력 시작 (as of, starting (on)과 동의)' },
+      { word: 'starting (on)', pos: '전치사', category: '전치사 > 시점', meaning: '~일자로 (+날짜)', note: '특정 날짜부터 시작 (as of, effective (on)과 동의)' },
+      { word: 'for', pos: '전치사', category: '전치사 > 기간·목적·방향·이유', meaning: '~동안(정확한 기간·단위시간), ~을 위해(목적), ~을 향해(방향), ~때문에(이유)', note: '기간에서는 숫자+단위시간(정확한 기간)과 결합 (during과 구별), 감사·칭찬의 이유 포함' },
+      { word: 'during', pos: '전치사', category: '전치사 > 기간', meaning: '~동안 (대략적인 기간, 단위시간 외)', note: '특정 행사·계절 등 대략적인 기간 명사 앞 (for=단위시간, while=접속사와 구별)' },
+      { word: 'over', pos: '전치사', category: '전치사 > 기간·위치', meaning: '~하는 내내 (기간), ~위에 (위치)', note: '기간(~하는 내내) 및 위치(~위에)' },
+      { word: 'within', pos: '전치사', category: '전치사 > 기간·위치', meaning: '~이내에 (기간), ~(장소·범위) 내에 (위치)', note: '시간·기간 이내 및 장소·범위 내부' },
+      { word: 'through', pos: '전치사', category: '전치사 > 기간·방향', meaning: '~하는 내내 (기간), ~을 통과하여 (방향·매체·과정)', note: '기간(~하는 내내) 및 통과(이동·매체·과정)' },
+      { word: 'despite', pos: '전치사', category: '전치사 > 양보', meaning: '~에도 불구하고 (양보, 앞뒤 내용 반대)', note: '앞뒤 내용이 반대되는 양보 전치사 (of를 붙이지 않음, although와 구별)' },
+      { word: 'in spite of', pos: '전치사', category: '전치사 > 양보', meaning: '~에도 불구하고 (양보)', note: 'despite, notwithstanding과 동의인 양보 전치사' },
+      { word: 'notwithstanding', pos: '전치사', category: '전치사 > 양보', meaning: '~에도 불구하고 (양보)', note: '격식체 양보 전치사 (despite, in spite of와 동의)' },
+      { word: 'above', pos: '전치사', category: '전치사 > 위치', meaning: '~위에 (위치)', note: '접촉하지 않은 위쪽 위치' },
+      { word: 'below', pos: '전치사', category: '전치사 > 위치', meaning: '~아래에 (위치)', note: '기준보다 아래쪽 위치' },
+      { word: 'under', pos: '전치사', category: '전치사 > 위치', meaning: '~아래에 (위치)', note: '바로 아래쪽 위치' },
+      { word: 'beneath', pos: '전치사', category: '전치사 > 위치', meaning: '~아래에 (위치)', note: '~아래에 (below, under, underneath와 동의)' },
+      { word: 'underneath', pos: '전치사', category: '전치사 > 위치', meaning: '~아래에 (위치)', note: '~아래에 (below, under, beneath와 동의)' },
+      { word: 'beside', pos: '전치사', category: '전치사 > 위치', meaning: '~옆에 (위치)', note: '위치를 나타내는 전치사 (~옆에)' },
+      { word: 'next to', pos: '전치사', category: '전치사 > 위치', meaning: '~옆에 (위치)', note: 'by, beside와 동의인 위치 전치사' },
+      { word: 'behind', pos: '전치사', category: '전치사 > 위치', meaning: '~뒤에 (공간, 시간)', note: '공간적·시간적 뒤쪽 위치' },
+      { word: 'between', pos: '전치사', category: '전치사 > 위치', meaning: '~(2개) 사이에', note: '2개 대상 사이 (3개 이상인 among과 구별)' },
+      { word: 'among', pos: '전치사', category: '전치사 > 위치', meaning: '~(3개 이상) 사이에', note: '3개 이상 대상 사이 (2개인 between과 구별)' },
+      { word: 'near', pos: '전치사', category: '전치사 > 위치', meaning: '~가까이', note: '가까운 위치를 나타내는 전치사' },
+      { word: 'around', pos: '전치사', category: '전치사 > 위치', meaning: '~주위에', note: '주변 위치를 나타내는 전치사' },
+      { word: 'throughout', pos: '전치사', category: '전치사 > 위치·기간', meaning: '~전역에, 도처에, ~하는 내내', note: '공간 전체(~전역에) 및 기간 전체(~하는 내내)' },
+      { word: 'across', pos: '전치사', category: '전치사 > 위치·방향', meaning: '~전역에·도처에 (위치), ~을 가로질러 (방향)', note: '전역/도처(위치) 및 가로질러(방향)' },
+      { word: 'along', pos: '전치사', category: '전치사 > 방향', meaning: '~을 따라 (+선: 강, 길)', note: '선 형태(강, 길 등)를 따라 이동하는 방향' },
+      { word: 'across from', pos: '전치사', category: '전치사 > 방향', meaning: '~의 맞은편에', note: 'opposite와 동의인 맞은편 위치/방향' },
+      { word: 'opposite', pos: '전치사', category: '전치사 > 방향', meaning: '~의 맞은편에', note: 'across from과 동의인 맞은편 위치/방향' },
+      { word: 'down', pos: '전치사', category: '전치사 > 방향', meaning: '~을 따라, ~을 내려가', note: '아래로 내려가거나 따라가는 방향' },
+      { word: 'into', pos: '전치사', category: '전치사 > 방향', meaning: '~안으로', note: '내부로 들어가는 방향' },
+      { word: 'onto', pos: '전치사', category: '전치사 > 방향', meaning: '~위로', note: '표면 위로 올라가는 방향' },
+      { word: 'out of', pos: '전치사', category: '전치사 > 방향·기타', meaning: '~의 밖으로 (방향), ~의 범위 밖에 (기타)', note: '외부로 나가는 방향 및 범위 이탈' },
+      { word: 'past', pos: '전치사', category: '전치사 > 방향', meaning: '~을 지나 (위치, 시점)', note: '위치나 시점을 지나침' },
+      { word: 'because of', pos: '전치사', category: '전치사 > 이유', meaning: '~때문에 (이유)', note: '명사 앞 이유 전치사 (접속사 because와 구별)' },
+      { word: 'due to', pos: '전치사', category: '전치사 > 이유', meaning: '~때문에 (이유)', note: 'because of, owing to, on account of와 동의' },
+      { word: 'owing to', pos: '전치사', category: '전치사 > 이유', meaning: '~때문에 (이유)', note: '이유를 나타내는 전치사구' },
+      { word: 'on account of', pos: '전치사', category: '전치사 > 이유', meaning: '~때문에 (이유)', note: '이유를 나타내는 전치사구' },
+      { word: 'thanks to', pos: '전치사', category: '전치사 > 이유', meaning: '~덕분에 (감사, 칭찬)', note: '긍정적 원인(감사, 칭찬)의 이유 전치사' },
+      { word: 'as a result of', pos: '전치사', category: '전치사 > 이유', meaning: '~의 결과로 (이유)', note: '명사 앞 전치사 (접속부사 as a result와 구별)' },
+      { word: 'without', pos: '전치사', category: '전치사 > 제외', meaning: '~없이 (제외)', note: '부재·제외를 나타내는 전치사' },
+      { word: 'if not for', pos: '전치사', category: '전치사 > 제외', meaning: '~이 없(었)다면 (제외)', note: '가정적 제외를 나타내는 전치사구' },
+      { word: 'except (for)', pos: '전치사', category: '전치사 > 제외', meaning: '~을 제외하고, ~외에는', note: '명사 앞 제외 전치사 (접속사 except that과 구별)' },
+      { word: 'excluding', pos: '전치사', category: '전치사 > 제외', meaning: '~을 제외하고, ~외에는', note: '분사형 제외 전치사 (반의어: including)' },
+      { word: 'barring', pos: '전치사', category: '전치사 > 제외', meaning: '~을 제외하고, ~외에는', note: '제외를 나타내는 전치사' },
+      { word: 'minus', pos: '전치사', category: '전치사 > 제외', meaning: '~을 제외하고, ~외에는 (문두 사용 불가)', note: 'PDF 핵심 메모: 문두에는 사용하지 않음' },
+      { word: 'other than', pos: '전치사', category: '전치사 > 제외', meaning: '~을 제외하고, ~외에는', note: '제외를 나타내는 전치사구' },
+      { word: 'in addition to', pos: '전치사', category: '전치사 > 부가', meaning: '~뿐만 아니라, ~외에도 (부가)', note: '명사 앞 부가 전치사 (접속부사 in addition과 구별)' },
+      { word: 'aside from', pos: '전치사', category: '전치사 > 부가', meaning: '~뿐만 아니라, ~외에도 (부가)', note: '부가를 나타내는 전치사구' },
+      { word: 'apart from', pos: '전치사', category: '전치사 > 부가', meaning: '~뿐만 아니라, ~외에도 (부가)', note: '부가를 나타내는 전치사구' },
+      { word: 'plus', pos: '전치사', category: '전치사 > 부가', meaning: '~뿐만 아니라, ~외에도 (부가)', note: '부가를 나타내는 전치사' },
+      { word: 'on top of', pos: '전치사', category: '전치사 > 부가', meaning: '~뿐만 아니라, ~외에도 (~의 위에)', note: '부가(~외에도) 및 위치(~의 위에)' },
+      { word: 'as well as', pos: '전치사', category: '전치사 > 부가', meaning: '~뿐만 아니라, ~외에도 (부가)', note: '부가를 나타내는 표현' },
+      { word: 'including', pos: '전치사', category: '전치사 > 부가', meaning: '~을 포함하여 (부가)', note: '포함을 나타내는 분사형 전치사' },
+      { word: 'instead of', pos: '전치사', category: '전치사 > 기타', meaning: '~대신에', note: '명사 앞 전치사 (접속부사 instead와 구별)' },
+      { word: 'with', pos: '전치사', category: '전치사 > 기타', meaning: '~와 함께', note: '동반을 나타내는 전치사' },
+      { word: 'along with', pos: '전치사', category: '전치사 > 기타', meaning: '~와 함께', note: 'with, alongside와 동의' },
+      { word: 'alongside', pos: '전치사', category: '전치사 > 기타', meaning: '~와 함께', note: 'with, along with와 동의' },
+      { word: 'given', pos: '전치사', category: '전치사 > 기타', meaning: '~을 고려할 때, ~을 고려하여', note: '명사 앞 전치사 (접속사 given that과 구별)' },
+      { word: 'in light of', pos: '전치사', category: '전치사 > 기타', meaning: '~을 고려할 때, ~을 고려하여', note: 'given, considering과 동의인 전치사구' },
+      { word: 'based on', pos: '전치사', category: '전치사 > 기타', meaning: '~에 근거하여', note: '근거를 나타내는 전치사구' },
+      { word: 'in exchange for', pos: '전치사', category: '전치사 > 기타', meaning: '~와 교환하여', note: '교환을 나타내는 전치사구' },
+      { word: 'in keeping with', pos: '전치사', category: '전치사 > 기타', meaning: '~와 일치하여', note: '일치·부합을 나타내는 전치사구' },
+      { word: 'pending', pos: '전치사', category: '전치사 > 기타', meaning: '(어떤 일) ~동안, ~까지 (미정인, 임박한)', note: '어떤 일이 해결되거나 진행되는 동안/~까지' },
+      { word: 'regarding', pos: '전치사', category: '전치사 > 기타', meaning: '~에 관하여', note: '주제·관련성을 나타내는 전치사' },
+      { word: 'concerning', pos: '전치사', category: '전치사 > 기타', meaning: '~에 관하여', note: 'regarding과 동의인 전치사' },
+      { word: 'in/with regard(s) to', pos: '전치사', category: '전치사 > 기타', meaning: '~에 관하여', note: '~에 관하여를 나타내는 전치사구' },
+      { word: 'in/with respect to', pos: '전치사', category: '전치사 > 기타', meaning: '~에 관하여', note: '~에 관하여를 나타내는 전치사구' },
+      { word: 'in/with reference to', pos: '전치사', category: '전치사 > 기타', meaning: '~에 관하여', note: '~에 관하여를 나타내는 전치사구' },
+      { word: 'as regards', pos: '전치사', category: '전치사 > 기타', meaning: '~에 관하여', note: '~에 관하여를 나타내는 전치사구' },
+      { word: 'pertaining to', pos: '전치사', category: '전치사 > 기타', meaning: '~에 관하여', note: '~에 관하여를 나타내는 전치사구' },
+      { word: 'as to', pos: '전치사', category: '전치사 > 기타', meaning: '~에 관하여', note: '~에 관하여를 나타내는 전치사구' },
+      { word: 'as for', pos: '전치사', category: '전치사 > 기타', meaning: '~에 관하여', note: '~에 관하여를 나타내는 전치사구' },
+      { word: 'according to', pos: '전치사', category: '전치사 > 기타', meaning: '~에 따르면', note: '출처·내용에 따름 (+내용)' },
+      { word: 'in accordance with', pos: '전치사', category: '전치사 > 기타', meaning: '~에 따르면', note: '규정·지침 등에 따름' },
+      { word: 'compared with/to', pos: '전치사', category: '전치사 > 기타', meaning: '~에 비교하여', note: '명사 앞 전치사 (접속부사 by comparison과 구별)' },
+      { word: 'in/by comparison with/to', pos: '전치사', category: '전치사 > 기타', meaning: '~에 비교하여', note: '비교 대상 명사 앞에 쓰이는 전치사구' },
+      { word: 'outside', pos: '전치사', category: '전치사 > 기타', meaning: '~밖에 (공간, 시간)', note: '공간·시간적 외부' },
+      { word: 'like', pos: '전치사', category: '전치사 > 기타', meaning: '~와 같이 (예시)', note: '예시(such as와 유사)를 나타내는 전치사' },
+      { word: 'unlike', pos: '전치사', category: '전치사 > 기타', meaning: '~와 달리', note: '대조를 나타내는 전치사' },
+      { word: 'by -ing', pos: '전치사', category: '전치사 > 기타', meaning: '~함으로써', note: '수단·방법을 나타내는 전치사+동명사' },
+      { word: 'aboard', pos: '전치사', category: '전치사 > 기타', meaning: '~에 탑승하여', note: '교통수단 탑승을 나타내는 전치사' },
+      { word: 'beyond', pos: '전치사', category: '전치사 > 기타', meaning: '~을 넘어 (범위, 한계)', note: '범위나 한계를 초과함' },
+      { word: 'against', pos: '전치사', category: '전치사 > 기타', meaning: '~에 반대하여 (+의견)', note: '의견·흐름 등에 반대함' },
+      { word: 'regardless of', pos: '전치사', category: '전치사 > 기타', meaning: '~에 상관없이', note: '무관함을 나타내는 전치사구' },
+      { word: 'by means of', pos: '전치사', category: '전치사 > 기타', meaning: '~을 이용하여', note: '수단·도구를 나타내는 전치사구' },
+      { word: 'depending on', pos: '전치사', category: '전치사 > 기타', meaning: '~에 따라', note: '조건·상황에 따름' },
+      { word: 'on behalf of', pos: '전치사', category: '전치사 > 기타', meaning: '~을 대표하여', note: '대표·대리를 나타내는 전치사구' },
+      { word: 'in place of', pos: '전치사', category: '전치사 > 기타', meaning: '~을 대신해서', note: '대체를 나타내는 전치사구 (instead of와 유사)' },
+      { word: 'as part of', pos: '전치사', category: '전치사 > 기타', meaning: '~의 일환으로', note: '부분·일환을 나타내는 전치사구' },
+      { word: 'at a/the rate of', pos: '전치사', category: '전치사 > 기타', meaning: '~의 비율로', note: '비율·속도를 나타내는 전치사구' },
+
+      // ---------------- 3) 접속사 (PDF 3페이지) ----------------
+      { word: 'while', pos: '접속사', category: '접속사 > 시간·양보', meaning: '~하는 동안 (시간), ~한 반면에 (양보)', note: '시간(~하는 동안)과 양보/대조(~한 반면에) 두 가지 용법 (전치사 during과 구별)' },
+      { word: 'when', pos: '접속사', category: '접속사 > 시간', meaning: '~할 때 (시간)', note: '시간 부사절 접속사 (시간/조건 부사절에는 will 사용 불가)' },
+      { word: 'whenever', pos: '접속사', category: '접속사 > 시간·복합관계부사', meaning: '~할 때마다 (시간), 언제 ~하든 상관없이 (복합관계부사)', note: '시간 접속사 및 복합관계부사(=no matter when)' },
+      { word: 'every time', pos: '접속사', category: '접속사 > 시간', meaning: '~할 때마다 (시간)', note: 'whenever, each time과 동의인 시간 접속사' },
+      { word: 'each time', pos: '접속사', category: '접속사 > 시간', meaning: '~할 때마다 (시간)', note: 'whenever, every time과 동의인 시간 접속사' },
+      { word: 'by the time', pos: '접속사', category: '접속사 > 시간', meaning: '~할 때까지는 (시간)', note: '완료 시점의 시간 접속사 (전치사 by와 구별)' },
+      { word: 'once', pos: '접속사', category: '접속사 > 시간', meaning: '~하자마자 (시간)', note: '절 앞에서 ~하자마자 (전치사 upon과 구별)' },
+      { word: 'as soon as', pos: '접속사', category: '접속사 > 시간', meaning: '~하자마자 (시간)', note: 'once와 동의인 시간 접속사' },
+      { word: 'until after', pos: '접속사', category: '접속사 > 시간', meaning: '~이후까지 (시간)', note: '특정 시점 이후까지를 나타내는 시간 접속사' },
+      { word: 'if', pos: '접속사', category: '접속사 > 조건', meaning: '만약 ~라면 (조건)', note: '대표 조건 부사절 접속사 (will 사용 불가)' },
+      { word: 'provided (that)', pos: '접속사', category: '접속사 > 조건', meaning: '만약 ~라면 (조건)', note: 'if와 동의인 조건 접속사' },
+      { word: 'providing (that)', pos: '접속사', category: '접속사 > 조건', meaning: '만약 ~라면 (조건)', note: 'if와 동의인 조건 접속사' },
+      { word: 'supposing (that)', pos: '접속사', category: '접속사 > 조건', meaning: '만약 ~라면 (조건)', note: 'if와 동의인 조건 접속사' },
+      { word: 'assuming (that)', pos: '접속사', category: '접속사 > 조건', meaning: '만약 ~라면 (조건)', note: 'if와 동의인 조건 접속사' },
+      { word: 'unless', pos: '접속사', category: '접속사 > 조건', meaning: '만약 ~이 아니라면 (조건, if not)', note: 'if not의 의미를 담은 부정 조건 접속사' },
+      { word: 'in case (that)', pos: '접속사', category: '접속사 > 조건', meaning: '~에 대비하여, ~의 경우에 대비하여 (조건)', note: '대비 조건 접속사 (in the event (that)과 동의)' },
+      { word: 'in the event (that)', pos: '접속사', category: '접속사 > 조건', meaning: '~에 대비하여, ~의 경우에 대비하여 (조건)', note: '대비 조건 접속사 (in case (that)과 동의)' },
+      { word: 'as long as', pos: '접속사', category: '접속사 > 조건', meaning: '~하는 한 (조건)', note: '조건 접속사 (as far as와 동의)' },
+      { word: 'as far as', pos: '접속사', category: '접속사 > 조건', meaning: '~하는 한 (조건)', note: '조건 접속사 (as long as와 동의)' },
+      { word: 'given that', pos: '접속사', category: '접속사 > 조건', meaning: '~을 고려할 때 (조건)', note: '절 앞 조건 접속사 (전치사 given과 구별)' },
+      { word: 'only if', pos: '접속사', category: '접속사 > 조건', meaning: '오직 ~하는 경우에만 (조건)', note: '한정 조건 접속사' },
+      { word: 'only when', pos: '접속사', category: '접속사 > 조건', meaning: '오직 ~하는 경우에만 (조건)', note: '한정 조건 접속사' },
+      { word: 'on condition that', pos: '접속사', category: '접속사 > 조건', meaning: '오직 ~하는 경우에만 (조건)', note: '한정 조건 접속사' },
+      { word: 'because', pos: '접속사', category: '접속사 > 이유', meaning: '~이기 때문에 (이유)', note: '절 앞 이유 접속사 (전치사 because of와 구별)' },
+      { word: 'now that', pos: '접속사', category: '접속사 > 이유', meaning: '지금 ~이므로 (이유)', note: '현재 상황을 근거로 하는 이유 접속사' },
+      { word: 'in that', pos: '접속사', category: '접속사 > 이유', meaning: '~라는 점에서 (이유)', note: '판단 근거·이유를 나타내는 접속사' },
+      { word: 'though', pos: '접속사', category: '접속사 > 양보', meaning: '~에도 불구하고, 비록 ~이지만 (양보)', note: 'although, even though와 동의인 양보 접속사' },
+      { word: 'although', pos: '접속사', category: '접속사 > 양보', meaning: '~에도 불구하고, 비록 ~이지만 (양보)', note: '절 앞 양보 접속사 (전치사 despite와 구별)' },
+      { word: 'even though', pos: '접속사', category: '접속사 > 양보', meaning: '~에도 불구하고, 비록 ~이지만 (양보)', note: '사실 양보 접속사 (가정 양보인 even if와 구별)' },
+      { word: 'even if', pos: '접속사', category: '접속사 > 양보', meaning: '비록 ~일지라도 (가정·양보)', note: '가정적 상황을 전제하는 양보 접속사' },
+      { word: 'whereas', pos: '접속사', category: '접속사 > 양보', meaning: '~한 반면에 (양보)', note: '대조·양보 접속사 (while과 유사)' },
+      { word: 'so that', pos: '접속사', category: '접속사 > 목적', meaning: '~할 수 있도록 (+can/may, 목적)', note: '목적 부사절 접속사 (뒤에 can/may 자주 동반)' },
+      { word: 'in order that', pos: '접속사', category: '접속사 > 목적', meaning: '~할 수 있도록 (목적)', note: 'so that과 동의인 목적 접속사' },
+      { word: 'except that', pos: '접속사', category: '접속사 > 기타', meaning: '~을 제외하고 (기타)', note: '절 앞 제외 접속사 (전치사 except (for)와 구별)' },
+      { word: 'but that', pos: '접속사', category: '접속사 > 기타', meaning: '~을 제외하고 (기타)', note: 'except that과 동의인 제외 접속사' },
+      { word: 'whether', pos: '접속사', category: '접속사 > 기타', meaning: '~이든지 아니든지 간에 (기타)', note: '양보/명사절 접속사로 사용' },
+      { word: 'as if', pos: '접속사', category: '접속사 > 기타', meaning: '마치 ~인 것처럼 (기타)', note: 'as though와 동의' },
+      { word: 'as though', pos: '접속사', category: '접속사 > 기타', meaning: '마치 ~인 것처럼 (기타)', note: 'as if와 동의' },
+      { word: 'if only', pos: '접속사', category: '접속사 > 기타', meaning: '~이면 좋을 텐데 (기타)', note: '소망을 나타내는 접속사' },
+      { word: 'who(m)ever', pos: '접속사', category: '접속사 > 복합관계대명사', meaning: '누가(누구를) ~하든 상관없이 (복합관계대명사, 뒤 불완전절)', note: '= no matter who(m), 선행사 없이 뒤에 불완전절' },
+      { word: 'whichever / whatever', pos: '접속사', category: '접속사 > 복합관계대명사', meaning: '무엇이·어느 것이 ~하든 상관없이 (복합관계대명사, 뒤 불완전절)', note: '= no matter which/what, 선행사 없이 뒤에 불완전절' },
+      { word: 'wherever', pos: '접속사', category: '접속사 > 복합관계부사', meaning: '어디서 ~하든 상관없이 (복합관계부사)', note: '= no matter where, 뒤에 완전절' },
+      { word: 'however + 형/부', pos: '접속사', category: '접속사 > 복합관계부사', meaning: '얼마나 ~하든 상관없이 (복합관계부사, 뒤에 형용사/부사 먼저 위치)', note: '= no matter how, 반드시 뒤에 형용사/부사가 바로 이어짐 (접속부사 however와 구별)' },
+
+      // ---------------- 4) 접속부사 (PDF 5~6페이지) ----------------
+      { word: 'however', pos: '접속부사', category: '접속부사 > 역접', meaning: '그러나 (역접)', note: '문장 간 역접 연결 (복합관계부사 however + 형/부와 구별)' },
+      { word: 'nevertheless', pos: '접속부사', category: '접속부사 > 역접', meaning: '그럼에도 불구하고 (역접)', note: '역접 접속부사 (전치사 despite, 접속사 although와 구별)' },
+      { word: 'nonetheless', pos: '접속부사', category: '접속부사 > 역접', meaning: '그럼에도 불구하고 (역접)', note: 'nevertheless와 동의인 역접 접속부사' },
+      { word: 'contrarily', pos: '접속부사', category: '접속부사 > 역접', meaning: '반면에, 대조적으로, 그에 비해 (역접)', note: '대조를 나타내는 역접 접속부사' },
+      { word: 'in/by contrast', pos: '접속부사', category: '접속부사 > 역접', meaning: '반면에, 대조적으로, 그에 비해 (역접)', note: '대조를 나타내는 역접 접속부사' },
+      { word: 'on the contrary', pos: '접속부사', category: '접속부사 > 역접', meaning: '반면에, 대조적으로, 그에 비해 (역접)', note: '대조를 나타내는 역접 접속부사' },
+      { word: 'on the other hand', pos: '접속부사', category: '접속부사 > 역접', meaning: '반면에, 대조적으로, 그에 비해 (역접)', note: '대조를 나타내는 역접 접속부사' },
+      { word: 'by comparison', pos: '접속부사', category: '접속부사 > 역접', meaning: '반면에, 대조적으로, 그에 비해 (역접)', note: '접속부사 (전치사 compared with/to, in/by comparison with/to와 구별)' },
+      { word: 'even so', pos: '접속부사', category: '접속부사 > 역접', meaning: '그렇기는 하지만, 그렇다고 할지라도 (역접)', note: 'with that said와 동의인 역접 접속부사' },
+      { word: 'with that said', pos: '접속부사', category: '접속부사 > 역접', meaning: '그렇기는 하지만, 그렇다고 할지라도 (역접)', note: 'even so와 동의인 역접 접속부사' },
+      { word: 'conversely', pos: '접속부사', category: '접속부사 > 역접', meaning: '반대로, 역으로 (역접)', note: '역접 접속부사' },
+      { word: 'otherwise', pos: '접속부사', category: '접속부사 > 역접', meaning: '(만약) 그렇지 않으면 (역접)', note: 'if not과 동의인 역접 접속부사' },
+      { word: 'if not', pos: '접속부사', category: '접속부사 > 역접', meaning: '(만약) 그렇지 않으면 (역접)', note: 'otherwise와 동의인 역접 접속부사' },
+      { word: 'if so', pos: '접속부사', category: '접속부사 > 역접', meaning: '(만약) 그렇다면 (역접)', note: '앞 문장 내용을 조건으로 받는 접속부사' },
+      { word: 'therefore', pos: '접속부사', category: '접속부사 > 인과', meaning: '그러므로, 결과적으로 (인과)', note: '대표 인과 접속부사 (이유 접속사 because와 구별)' },
+      { word: 'thus', pos: '접속부사', category: '접속부사 > 인과', meaning: '그러므로, 결과적으로 (인과)', note: 'therefore와 동의인 인과 접속부사' },
+      { word: 'in conclusion', pos: '접속부사', category: '접속부사 > 인과', meaning: '그러므로, 결과적으로 (인과)', note: '결론·인과 접속부사' },
+      { word: 'as a result', pos: '접속부사', category: '접속부사 > 인과', meaning: '그러므로, 결과적으로 (인과)', note: '접속부사 (전치사 as a result of와 구별)' },
+      { word: 'consequently', pos: '접속부사', category: '접속부사 > 인과', meaning: '그러므로, 결과적으로 (인과)', note: '인과 접속부사' },
+      { word: 'hence', pos: '접속부사', category: '접속부사 > 인과', meaning: '그러므로, 결과적으로 (인과)', note: '인과 접속부사' },
+      { word: 'accordingly', pos: '접속부사', category: '접속부사 > 인과', meaning: '이런 이유로 (인과)', note: 'for this/that reason과 동의인 인과 접속부사' },
+      { word: 'for this/that reason', pos: '접속부사', category: '접속부사 > 인과', meaning: '이런 이유로 (인과)', note: 'accordingly와 동의인 인과 접속부사' },
+      { word: 'moreover', pos: '접속부사', category: '접속부사 > 추가', meaning: '게다가, 더욱이, 이외에도 (추가)', note: '추가 접속부사' },
+      { word: 'furthermore', pos: '접속부사', category: '접속부사 > 추가', meaning: '게다가, 더욱이, 이외에도 (추가)', note: '추가 접속부사' },
+      { word: 'in addition', pos: '접속부사', category: '접속부사 > 추가', meaning: '게다가, 더욱이, 이외에도 (추가)', note: '접속부사 (전치사 in addition to와 구별)' },
+      { word: 'additionally', pos: '접속부사', category: '접속부사 > 추가', meaning: '게다가, 더욱이, 이외에도 (추가)', note: '추가 접속부사' },
+      { word: 'above all', pos: '접속부사', category: '접속부사 > 추가', meaning: '무엇보다도 (추가)', note: 'first of all, best of all과 동의' },
+      { word: 'first of all', pos: '접속부사', category: '접속부사 > 추가', meaning: '무엇보다도 (추가)', note: 'above all, best of all과 동의' },
+      { word: 'best of all', pos: '접속부사', category: '접속부사 > 추가', meaning: '무엇보다도 (추가)', note: 'above all, first of all과 동의' },
+      { word: 'likewise', pos: '접속부사', category: '접속부사 > 추가', meaning: '또한 (추가)', note: 'also와 동의인 추가 접속부사' },
+      { word: 'also', pos: '접속부사', category: '접속부사 > 추가', meaning: '또한 (추가)', note: 'likewise와 동의인 추가 접속부사' },
+      { word: 'meanwhile', pos: '접속부사', category: '접속부사 > 기타', meaning: '그 동안에 (기타)', note: '접속부사 (접속사 while, 전치사 during/for와 구별)' },
+      { word: 'in the meantime', pos: '접속부사', category: '접속부사 > 기타', meaning: '그 동안에 (기타)', note: 'meanwhile과 동의인 접속부사' },
+      { word: 'then', pos: '접속부사', category: '접속부사 > 기타', meaning: '그 다음에, 그 후에 (기타)', note: '시간 순서 접속부사' },
+      { word: 'afterwards', pos: '접속부사', category: '접속부사 > 기타', meaning: '그 다음에, 그 후에 (기타)', note: '시간 순서 접속부사' },
+      { word: 'thereafter', pos: '접속부사', category: '접속부사 > 기타', meaning: '그 다음에, 그 후에 (기타)', note: '시간 순서 접속부사' },
+      { word: 'overall', pos: '접속부사', category: '접속부사 > 기타', meaning: '대체로 (기타)', note: 'on the whole, all in all과 동의' },
+      { word: 'on the whole', pos: '접속부사', category: '접속부사 > 기타', meaning: '대체로 (기타)', note: 'overall, all in all과 동의' },
+      { word: 'all in all', pos: '접속부사', category: '접속부사 > 기타', meaning: '대체로 (기타)', note: 'overall, on the whole과 동의' },
+      { word: 'for example', pos: '접속부사', category: '접속부사 > 기타', meaning: '예를 들어 (기타)', note: 'for instance와 동의' },
+      { word: 'for instance', pos: '접속부사', category: '접속부사 > 기타', meaning: '예를 들어 (기타)', note: 'for example과 동의' },
+      { word: 'in other words', pos: '접속부사', category: '접속부사 > 기타', meaning: '즉, 다시 말해 (기타)', note: 'namely와 동의' },
+      { word: 'namely', pos: '접속부사', category: '접속부사 > 기타', meaning: '즉, 다시 말해 (기타)', note: 'in other words와 동의' },
+      { word: 'after all', pos: '접속부사', category: '접속부사 > 기타', meaning: '결국엔, 어쨌든(왜냐면) (기타)', note: '결론·이유 보충 접속부사' },
+      { word: 'at first', pos: '접속부사', category: '접속부사 > 기타', meaning: '처음에는 (기타)', note: '시간 접속부사' },
+      { word: 'similarly', pos: '접속부사', category: '접속부사 > 기타', meaning: '유사하게 (기타)', note: '비교·유사 접속부사' },
+      { word: 'specifically', pos: '접속부사', category: '접속부사 > 기타', meaning: '구체적으로 (기타)', note: '상술 접속부사' },
+      { word: 'surprisingly', pos: '접속부사', category: '접속부사 > 기타', meaning: '놀랍게도 (기타)', note: '태도·평가 접속부사' },
+      { word: 'up to now', pos: '접속부사', category: '접속부사 > 기타', meaning: '오늘날까지, 지금까지 (기타)', note: '시간 접속부사' },
+      { word: 'indeed', pos: '접속부사', category: '접속부사 > 기타', meaning: '사실상, 실제로는 (기타)', note: 'in fact, in effect와 동의' },
+      { word: 'in fact', pos: '접속부사', category: '접속부사 > 기타', meaning: '사실상, 실제로는 (기타)', note: 'indeed, in effect와 동의' },
+      { word: 'in effect', pos: '접속부사', category: '접속부사 > 기타', meaning: '사실상, 실제로는 (기타)', note: 'indeed, in fact와 동의' },
+      { word: 'at the same time', pos: '접속부사', category: '접속부사 > 기타', meaning: '그와 동시에 (기타)', note: '동시성 접속부사' },
+      { word: 'fortunately', pos: '접속부사', category: '접속부사 > 기타', meaning: '다행스럽게도 (기타)', note: '태도·평가 접속부사' },
+      { word: 'unfortunately', pos: '접속부사', category: '접속부사 > 기타', meaning: '유감스럽게도 (기타)', note: 'regrettably와 동의' },
+      { word: 'regrettably', pos: '접속부사', category: '접속부사 > 기타', meaning: '유감스럽게도 (기타)', note: 'unfortunately와 동의' },
+      { word: 'at that point', pos: '접속부사', category: '접속부사 > 기타', meaning: '그 시점(지점)에서 (기타)', note: '시점·지점 접속부사' },
+      { word: 'at that time', pos: '접속부사', category: '접속부사 > 기타', meaning: '그 때에 (기타)', note: '시점 접속부사' },
+      { word: 'all of a sudden', pos: '접속부사', category: '접속부사 > 기타', meaning: '갑자기 (기타)', note: '갑작스러움을 나타내는 접속부사' },
+      { word: 'subsequently', pos: '접속부사', category: '접속부사 > 기타', meaning: '그 이후에 (기타)', note: '접속부사 (전치사 subsequent to와 구별)' },
+      { word: 'as usual', pos: '접속부사', category: '접속부사 > 기타', meaning: '늘 그랬듯이 (기타)', note: '관용 접속부사' },
+      { word: 'in general', pos: '접속부사', category: '접속부사 > 기타', meaning: '보통, 전반적으로 (기타)', note: '일반화 접속부사' },
+      { word: 'in a way', pos: '접속부사', category: '접속부사 > 기타', meaning: '어떤 면에서는 (기타)', note: '부분 긍정·제한 접속부사' },
+      { word: 'instead', pos: '접속부사', category: '접속부사 > 기타', meaning: '대신에 (기타)', note: '접속부사 (전치사 instead of와 구별)' },
+      { word: 'to that end', pos: '접속부사', category: '접속부사 > 기타', meaning: '그 목적을 위해 (기타)', note: '목적 접속부사' },
+      { word: 'at least', pos: '접속부사', category: '접속부사 > 기타', meaning: '적어도 (기타)', note: '최소 한계 접속부사' },
+      { word: 'in advance', pos: '접속부사', category: '접속부사 > 기타', meaning: '미리 (기타)', note: '시간 접속부사' },
+      { word: 'in particular', pos: '접속부사', category: '접속부사 > 기타', meaning: '특히 (기타)', note: '강조 접속부사' },
+      { word: 'in that case', pos: '접속부사', category: '접속부사 > 기타', meaning: '그런 경우에는 (기타)', note: '조건 연결 접속부사' },
+      { word: 'in short', pos: '접속부사', category: '접속부사 > 기타', meaning: '요약하면 (기타)', note: 'in summary, to summarize와 동의' },
+      { word: 'in summary', pos: '접속부사', category: '접속부사 > 기타', meaning: '요약하면 (기타)', note: 'in short, to summarize와 동의' },
+      { word: 'to summarize', pos: '접속부사', category: '접속부사 > 기타', meaning: '요약하면 (기타)', note: 'in short, in summary와 동의' },
+      { word: 'finally', pos: '접속부사', category: '접속부사 > 기타', meaning: '마침내, 결국 (기타)', note: 'eventually, ultimately와 동의' },
+      { word: 'eventually', pos: '접속부사', category: '접속부사 > 기타', meaning: '마침내, 결국 (기타)', note: 'finally, ultimately와 동의' },
+      { word: 'ultimately', pos: '접속부사', category: '접속부사 > 기타', meaning: '마침내, 결국 (기타)', note: 'finally, eventually와 동의' },
+    ];
+
+    // 혼동 어휘 집중 모드 대상 단어 목록
+    const CONFUSING_WORDS = new Set([
+      // 전접 둘다 6개
+      'before', 'after', 'since', 'until', 'as', 'considering',
+      // 기간/시간 혼동
+      'during', 'for', 'while', 'meanwhile',
+      // 양보 혼동
+      'despite', 'in spite of', 'although', 'even if', 'nevertheless',
+      // 이유/인과 혼동
+      'because of', 'because', 'due to', 'therefore',
+      // 고려/제외/부가/대신/결과 혼동
+      'given', 'given that',
+      'except (for)', 'except that', 'but that',
+      'in addition to', 'in addition',
+      'instead of', 'instead',
+      'as a result of', 'as a result',
+      // 시점/완료/하자마자 혼동
+      'by', 'by the time',
+      'upon', 'once', 'as soon as',
+      // 비교/however 혼동
+      'compared with/to', 'by comparison',
+      'however', 'however + 형/부'
+    ]);
+
+    // 스포일러 방지를 위한 그럴듯한 "(전) ... / (접) ..." 함정 선지 풀 (PDF 용법 기반)
+    const DUAL_TRAP_POOL = [
+      '(전) ~동안 [기간] / (접) ~하는 동안 [시간]',
+      '(전) ~에도 불구하고 [양보] / (접) 비록 ~이지만 [양보]',
+      '(전) ~때문에 [이유] / (접) ~이기 때문에 [이유]',
+      '(전) ~을 제외하고 [제외] / (접) ~을 제외하고 [기타]',
+      '(전) ~뿐만 아니라 [부가] / (접) 게다가 ~할 뿐만 아니라 [추가]',
+      '(전) ~까지(완료) [시점] / (접) ~할 때까지는 [시간]',
+      '(전) ~하자마자 [시점] / (접) ~하자마자 [시간]',
+      '(전) ~에 비교하여 [비교] / (접) ~한 반면에 [양보]',
+      '(전) ~을 고려할 때 [기타] / (접) 만약 ~라면 [조건]',
+      '(전) ~대신에 [기타] / (접) ~하기 보다는 [양보]',
+      '(전) ~의 결과로 [이유] / (접) 그러므로 ~하다 [인과]',
+      '(전) ~에 관하여 [기타] / (접) ~라는 점에서 [이유]',
+    ];
+
+    /* =========================================================================
+       2. 상태 관리
+       ========================================================================= */
+    const MODES = ['전체', '전치사', '접속사', '접속부사', '전접 둘다', '혼동 어휘 집중'];
+    const COUNTS = [10, 20, 30, '전체'];
+
+    let state = {
+      activeTab: 'quiz',
+      mode: '전체',
+      count: 20,
+      questions: [],
+      currentIndex: 0,
+      selectedMeaningIdx: null,
+      selectedPos: null,
+      isGraded: false,
+      records: [], // { item, options, chosenMeaning, chosenPos, isMeaningCorrect, isPosCorrect, isPerfect }
+      tableFilter: '전체',
+    };
+
+    /* =========================================================================
+       3. 유틸리티 & 오답 선지 생성 알고리즘 (스포일러 방지)
+       ========================================================================= */
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // 유사 카테고리 키워드 추출 (헷갈리는 선지 우선 추출용)
+    function getCategoryKeywords(cat) {
+      const parts = cat.split(/[>·]/).map(s => s.trim());
+      return parts.slice(1); // 대분류(품사) 제외한 세부 카테고리
+    }
+
+    function buildMeaningOptions(targetItem) {
+      const correctText = targetItem.meaning;
+      const usedTexts = new Set([correctText]);
+      const distractors = [];
+
+      const isDualTarget = targetItem.pos === '전접 둘다';
+      const targetKeywords = getCategoryKeywords(targetItem.category);
+
+      // 1) 실제 PDF 내 전접 둘다 뜻 풀 + 함정 풀 합치기
+      const allDualCandidates = shuffle([
+        ...RAW_DATA.filter(d => d.pos === '전접 둘다').map(d => d.meaning),
+        ...DUAL_TRAP_POOL
+      ]);
+
+      // 2) 단일 뜻 후보 (유사 카테고리 우선, 그 외 일반)
+      const singleSameCat = shuffle(
+        RAW_DATA.filter(d => {
+          if (d.pos === '전접 둘다' || d.meaning === correctText) return false;
+          const kws = getCategoryKeywords(d.category);
+          return kws.some(k => targetKeywords.includes(k));
+        }).map(d => d.meaning)
+      );
+
+      const singleOther = shuffle(
+        RAW_DATA.filter(d => d.pos !== '전접 둘다' && d.meaning !== correctText).map(d => d.meaning)
+      );
+
+      // 스포일러 방지 핵심 로직:
+      // - 전접 둘다 문항: 오답 4개 중 1~2개는 "(전).../(접)..." 형태, 2~3개는 단일 뜻 형태
+      // - 일반 문항(전/접/접부): 오답 4개 중 1~2개는 "(전).../(접)..." 함정 선지, 2~3개는 단일 뜻 형태
+      const dualDistractorTargetCount = isDualTarget
+        ? (Math.random() < 0.5 ? 1 : 2)
+        : (Math.random() < 0.6 ? 1 : 2);
+
+      // (전)/(접) 형태 오답 추가
+      for (const text of allDualCandidates) {
+        if (distractors.length >= dualDistractorTargetCount) break;
+        if (!usedTexts.has(text)) {
+          usedTexts.add(text);
+          distractors.push(text);
+        }
+      }
+
+      // 유사 카테고리 단일 뜻 오답 우선 추가
+      for (const text of singleSameCat) {
+        if (distractors.length >= 4) break;
+        if (!usedTexts.has(text)) {
+          usedTexts.add(text);
+          distractors.push(text);
+        }
+      }
+
+      // 부족분 일반 단일 뜻 오답으로 채우기
+      for (const text of singleOther) {
+        if (distractors.length >= 4) break;
+        if (!usedTexts.has(text)) {
+          usedTexts.add(text);
+          distractors.push(text);
+        }
+      }
+
+      return shuffle([correctText, ...distractors]);
+    }
+
+    function getFilteredPool(mode) {
+      if (mode === '전체') return [...RAW_DATA];
+      if (mode === '혼동 어휘 집중') return RAW_DATA.filter(d => CONFUSING_WORDS.has(d.word));
+      return RAW_DATA.filter(d => d.pos === mode);
+    }
+
+    /* =========================================================================
+       4. 퀴즈 흐름 제어
+       ========================================================================= */
+    function startQuiz(customPool = null) {
+      const pool = customPool ? [...customPool] : getFilteredPool(state.mode);
+      const shuffled = shuffle(pool);
+      const limit = customPool
+        ? shuffled.length
+        : (state.count === '전체' ? shuffled.length : Math.min(state.count, shuffled.length));
+
+      state.questions = shuffled.slice(0, limit).map(item => ({
+        item,
+        options: buildMeaningOptions(item),
+      }));
+      state.currentIndex = 0;
+      state.records = [];
+      state.selectedMeaningIdx = null;
+      state.selectedPos = null;
+      state.isGraded = false;
+
+      document.getElementById('quiz-stage').classList.remove('hidden');
+      document.getElementById('quiz-result').classList.add('hidden');
+      document.getElementById('quiz-hud').classList.remove('hidden');
+
+      renderQuestion();
+      updateHUD();
+    }
+
+    function retryWrongOnly() {
+      const wrongItems = state.records
+        .filter(r => !r.isPerfect)
+        .map(r => r.item);
+      if (wrongItems.length === 0) return;
+      startQuiz(wrongItems);
+    }
+
+    function renderQuestion() {
+      const q = state.questions[state.currentIndex];
+      if (!q) return;
+
+      state.selectedMeaningIdx = null;
+      state.selectedPos = null;
+      state.isGraded = false;
+
+      document.getElementById('question-word').textContent = q.item.word;
+      document.getElementById('result-badge-wrap').classList.add('hidden');
+      document.getElementById('explanation-box').classList.add('hidden');
+
+      const btnSubmit = document.getElementById('btn-submit');
+      const btnNext = document.getElementById('btn-next');
+      btnSubmit.classList.remove('hidden');
+      btnSubmit.disabled = true;
+      btnNext.classList.add('hidden');
+
+      renderMeaningButtons();
+      renderPosButtons();
+    }
+
+    function renderMeaningButtons() {
+      const q = state.questions[state.currentIndex];
+      const container = document.getElementById('meaning-options');
+      container.innerHTML = '';
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectMeaning(idx);
+
+        let baseCls = 'w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm leading-snug transition-all flex items-start gap-3 ';
+        let badgeCls = 'kbd-badge inline-flex items-center justify-center w-6 h-6 rounded-lg text-xs font-bold shrink-0 mt-0.5 ';
+        let statusIcon = '';
+
+        if (!state.isGraded) {
+          if (state.selectedMeaningIdx === idx) {
+            baseCls += 'border-slate-900 dark:border-slate-100 bg-slate-900/5 dark:bg-slate-100/10 text-slate-900 dark:text-white ring-1 ring-slate-900 dark:ring-slate-100';
+            badgeCls += 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900';
+          } else {
+            baseCls += 'border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200';
+            badgeCls += 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400';
+          }
+        } else {
+          const isCorrectOpt = optText === q.item.meaning;
+          const isChosen = state.selectedMeaningIdx === idx;
+
+          if (isCorrectOpt) {
+            baseCls += 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 font-semibold';
+            badgeCls += 'bg-emerald-600 text-white';
+            statusIcon = '<span class="ml-auto text-emerald-600 dark:text-emerald-400 font-bold shrink-0">✓</span>';
+          } else if (isChosen && !isCorrectOpt) {
+            baseCls += 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100';
+            badgeCls += 'bg-rose-600 text-white';
+            statusIcon = '<span class="ml-auto text-rose-600 dark:text-rose-400 font-bold shrink-0">✕</span>';
+          } else {
+            baseCls += 'border-slate-200/70 dark:border-slate-800/70 bg-slate-50/50 dark:bg-slate-900/50 text-slate-400 dark:text-slate-500 opacity-65';
+            badgeCls += 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500';
+          }
+        }
+
+        btn.className = baseCls;
+        btn.innerHTML = `<span class="${badgeCls}">${idx + 1}</span><span class="flex-1">${optText}</span>${statusIcon}`;
+        container.appendChild(btn);
+      });
+    }
+
+    function renderPosButtons() {
+      const q = state.questions[state.currentIndex];
+      const container = document.getElementById('pos-options');
+      container.innerHTML = '';
+
+      POS_LIST.forEach((posName, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectPos(posName);
+
+        let baseCls = 'w-full text-left p-3.5 rounded-xl border text-sm font-semibold transition-all flex items-center gap-3 ';
+        let badgeCls = 'kbd-badge inline-flex items-center justify-center w-6 h-6 rounded-lg text-xs font-bold shrink-0 ';
+        let statusIcon = '';
+
+        if (!state.isGraded) {
+          if (state.selectedPos === posName) {
+            baseCls += 'border-slate-900 dark:border-slate-100 bg-slate-900/5 dark:bg-slate-100/10 text-slate-900 dark:text-white ring-1 ring-slate-900 dark:ring-slate-100';
+            badgeCls += 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900';
+          } else {
+            baseCls += 'border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200';
+            badgeCls += 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400';
+          }
+        } else {
+          const isCorrectPos = posName === q.item.pos;
+          const isChosen = state.selectedPos === posName;
+
+          if (isCorrectPos) {
+            baseCls += 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100';
+            badgeCls += 'bg-emerald-600 text-white';
+            statusIcon = '<span class="ml-auto text-emerald-600 dark:text-emerald-400 font-bold">✓</span>';
+          } else if (isChosen && !isCorrectPos) {
+            baseCls += 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100';
+            badgeCls += 'bg-rose-600 text-white';
+            statusIcon = '<span class="ml-auto text-rose-600 dark:text-rose-400 font-bold">✕</span>';
+          } else {
+            baseCls += 'border-slate-200/70 dark:border-slate-800/70 bg-slate-50/50 dark:bg-slate-900/50 text-slate-400 dark:text-slate-500 opacity-65';
+            badgeCls += 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500';
+          }
+        }
+
+        btn.className = baseCls;
+        btn.innerHTML = `<span class="${badgeCls}">${POS_KEYS[idx]}</span><span class="flex-1">${posName}</span>${statusIcon}`;
+        container.appendChild(btn);
+      });
+    }
+
+    function selectMeaning(idx) {
+      if (state.isGraded) return;
+      state.selectedMeaningIdx = idx;
+      renderMeaningButtons();
+      checkReadyToSubmit();
+    }
+
+    function selectPos(posName) {
+      if (state.isGraded) return;
+      state.selectedPos = posName;
+      renderPosButtons();
+      checkReadyToSubmit();
+    }
+
+    function checkReadyToSubmit() {
+      const ready = state.selectedMeaningIdx !== null && state.selectedPos !== null;
+      document.getElementById('btn-submit').disabled = !ready;
+      if (ready && document.getElementById('auto-grade-toggle').checked) {
+        submitAnswer();
+      }
+    }
+
+    function submitAnswer() {
+      if (state.isGraded || state.selectedMeaningIdx === null || state.selectedPos === null) return;
+
+      const q = state.questions[state.currentIndex];
+      const chosenMeaning = q.options[state.selectedMeaningIdx];
+      const chosenPos = state.selectedPos;
+
+      const isMeaningCorrect = chosenMeaning === q.item.meaning;
+      const isPosCorrect = chosenPos === q.item.pos;
+      const isPerfect = isMeaningCorrect && isPosCorrect;
+
+      state.isGraded = true;
+      state.records.push({
+        item: q.item,
+        chosenMeaning,
+        chosenPos,
+        isMeaningCorrect,
+        isPosCorrect,
+        isPerfect,
+      });
+
+      renderMeaningButtons();
+      renderPosButtons();
+      updateHUD();
+
+      // 채점 결과 배지
+      const badgeWrap = document.getElementById('result-badge-wrap');
+      const badge = document.getElementById('result-badge');
+      badgeWrap.classList.remove('hidden');
+
+      if (isPerfect) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
+        badge.textContent = '✓ 완정답 (뜻 정답 · 품사 정답)';
+      } else if (isMeaningCorrect && !isPosCorrect) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800';
+        badge.textContent = '△ 부분 오답 (뜻 정답 · 품사 오답)';
+      } else if (!isMeaningCorrect && isPosCorrect) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800';
+        badge.textContent = '△ 부분 오답 (뜻 오답 · 품사 정답)';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800';
+        badge.textContent = '✕ 오답 (뜻 오답 · 품사 오답)';
+      }
+
+      // 해설 박스
+      const expBox = document.getElementById('explanation-box');
+      expBox.classList.remove('hidden');
+      document.getElementById('exp-category').textContent = q.item.category;
+
+      const posTag = document.getElementById('exp-pos-tag');
+      posTag.textContent = q.item.pos;
+      posTag.className = `px-2.5 py-0.5 rounded-lg text-xs font-bold ${getPosBadgeClass(q.item.pos)}`;
+
+      document.getElementById('exp-meaning').textContent = q.item.meaning;
+      document.getElementById('exp-note').textContent = q.item.note;
+
+      // 버튼 전환
+      document.getElementById('btn-submit').classList.add('hidden');
+      const btnNext = document.getElementById('btn-next');
+      btnNext.classList.remove('hidden');
+      const isLast = state.currentIndex === state.questions.length - 1;
+      btnNext.innerHTML = isLast
+        ? '결과 보기 <span class="hidden sm:inline font-normal opacity-80 ml-1">(Enter / Space)</span>'
+        : '다음 문제 <span class="hidden sm:inline font-normal opacity-80 ml-1">(Enter / Space)</span>';
+    }
+
+    function nextQuestion() {
+      if (!state.isGraded) return;
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+        updateHUD();
+      } else {
+        showResults();
+      }
+    }
+
+    function updateHUD() {
+      const total = state.questions.length;
+      const current = Math.min(state.currentIndex + 1, total);
+      const perfect = state.records.filter(r => r.isPerfect).length;
+      const meaningOk = state.records.filter(r => r.isMeaningCorrect).length;
+      const posOk = state.records.filter(r => r.isPosCorrect).length;
+
+      document.getElementById('hud-progress-text').textContent = `${current} / ${total}`;
+      document.getElementById('hud-mode-badge').textContent = state.mode;
+      document.getElementById('hud-perfect').textContent = perfect;
+      document.getElementById('hud-meaning').textContent = meaningOk;
+      document.getElementById('hud-pos').textContent = posOk;
+
+      const pct = total > 0 ? Math.round((state.records.length / total) * 100) : 0;
+      document.getElementById('hud-progress-bar').style.width = `${Math.max(pct, 3)}%`;
+    }
+
+    /* =========================================================================
+       5. 결과 화면 렌더링
+       ========================================================================= */
+    function showResults() {
+      document.getElementById('quiz-stage').classList.add('hidden');
+      document.getElementById('quiz-result').classList.remove('hidden');
+
+      const total = state.records.length;
+      const perfect = state.records.filter(r => r.isPerfect).length;
+      const meaningOk = state.records.filter(r => r.isMeaningCorrect).length;
+      const posOk = state.records.filter(r => r.isPosCorrect).length;
+
+      const pct = (n, d) => (d > 0 ? `${Math.round((n / d) * 100)}%` : '-');
+
+      document.getElementById('res-subtitle').textContent = `출제 범위: ${state.mode} · 총 ${total}문항 완료`;
+      document.getElementById('res-perfect-rate').textContent = pct(perfect, total);
+      document.getElementById('res-perfect-count').textContent = `${perfect} / ${total}`;
+      document.getElementById('res-meaning-rate').textContent = pct(meaningOk, total);
+      document.getElementById('res-meaning-count').textContent = `${meaningOk} / ${total}`;
+      document.getElementById('res-pos-rate').textContent = pct(posOk, total);
+      document.getElementById('res-pos-count').textContent = `${posOk} / ${total}`;
+
+      // 품사별 정답률 표
+      const posTbody = document.getElementById('res-pos-table');
+      posTbody.innerHTML = '';
+      POS_LIST.forEach(posName => {
+        const sub = state.records.filter(r => r.item.pos === posName);
+        if (sub.length === 0) return;
+        const pOk = sub.filter(r => r.isPerfect).length;
+        const mOk = sub.filter(r => r.isMeaningCorrect).length;
+        const psOk = sub.filter(r => r.isPosCorrect).length;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-semibold"><span class="px-2 py-0.5 rounded-md text-xs ${getPosBadgeClass(posName)}">${posName}</span></td>
+          <td class="py-2.5 px-3 text-slate-600 dark:text-slate-300">${sub.length}</td>
+          <td class="py-2.5 px-3 font-semibold text-emerald-600 dark:text-emerald-400">${pct(pOk, sub.length)} <span class="text-xs font-normal text-slate-400">(${pOk}/${sub.length})</span></td>
+          <td class="py-2.5 px-3 text-slate-700 dark:text-slate-200">${pct(mOk, sub.length)} <span class="text-xs text-slate-400">(${mOk}/${sub.length})</span></td>
+          <td class="py-2.5 px-3 text-slate-700 dark:text-slate-200">${pct(psOk, sub.length)} <span class="text-xs text-slate-400">(${psOk}/${sub.length})</span></td>
+        `;
+        posTbody.appendChild(tr);
+      });
+
+      // 오답 목록
+      const wrongs = state.records.filter(r => !r.isPerfect);
+      const btnRetryWrong = document.getElementById('btn-retry-wrong');
+      document.getElementById('res-wrong-count-badge').textContent = `${wrongs.length}개`;
+
+      if (wrongs.length === 0) {
+        btnRetryWrong.classList.add('hidden');
+        document.getElementById('res-wrong-empty').classList.remove('hidden');
+        document.getElementById('res-wrong-table-wrap').classList.add('hidden');
+      } else {
+        btnRetryWrong.classList.remove('hidden');
+        document.getElementById('res-wrong-empty').classList.add('hidden');
+        document.getElementById('res-wrong-table-wrap').classList.remove('hidden');
+
+        const wTbody = document.getElementById('res-wrong-table');
+        wTbody.innerHTML = '';
+        wrongs.forEach(r => {
+          const tr = document.createElement('tr');
+          tr.className = 'align-top';
+          tr.innerHTML = `
+            <td class="py-3 px-3 font-bold text-slate-900 dark:text-white">${r.item.word}</td>
+            <td class="py-3 px-3 space-y-1">
+              <div class="${r.isMeaningCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${r.chosenMeaning}</div>
+              <div class="text-xs font-semibold ${r.isPosCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">[${r.chosenPos}]</div>
+            </td>
+            <td class="py-3 px-3 space-y-1">
+              <div class="text-slate-900 dark:text-white font-medium">${r.item.meaning}</div>
+              <div><span class="px-2 py-0.5 rounded text-xs font-semibold ${getPosBadgeClass(r.item.pos)}">${r.item.pos}</span></div>
+            </td>
+            <td class="py-3 px-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <div class="font-semibold text-slate-500 dark:text-slate-400 mb-0.5">${r.item.category}</div>
+              <div>${r.item.note}</div>
+            </td>
+          `;
+          wTbody.appendChild(tr);
+        });
+      }
+    }
+
+    /* =========================================================================
+       6. PDF 단어 정리표 탭 렌더링
+       ========================================================================= */
+    function renderTableFilters() {
+      const container = document.getElementById('table-filter-buttons');
+      container.innerHTML = '';
+      MODES.forEach(m => {
+        const btn = document.createElement('button');
+        const active = state.tableFilter === m;
+        btn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+          active
+            ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+        }`;
+        btn.textContent = m;
+        btn.onclick = () => {
+          state.tableFilter = m;
+          renderTableFilters();
+          renderWordTable();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderWordTable() {
+      const query = document.getElementById('table-search').value.trim().toLowerCase();
+      const pool = getFilteredPool(state.tableFilter).filter(d => {
+        if (!query) return true;
+        return (
+          d.word.toLowerCase().includes(query) ||
+          d.meaning.toLowerCase().includes(query) ||
+          d.category.toLowerCase().includes(query) ||
+          d.note.toLowerCase().includes(query)
+        );
+      });
+
+      document.getElementById('table-count').textContent = pool.length;
+      const tbody = document.getElementById('word-table-body');
+      tbody.innerHTML = '';
+
+      pool.forEach(d => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors align-top';
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-bold text-slate-900 dark:text-white">${d.word}</td>
+          <td class="py-3 px-4"><span class="inline-block px-2 py-0.5 rounded-md text-xs font-semibold ${getPosBadgeClass(d.pos)}">${d.pos}</span></td>
+          <td class="py-3 px-4 text-xs text-slate-500 dark:text-slate-400">${d.category}</td>
+          <td class="py-3 px-4">
+            <div class="text-slate-900 dark:text-slate-100 font-medium">${d.meaning}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${d.note}</div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* =========================================================================
+       7. UI 컨트롤 & 테마 & 단축키
+       ========================================================================= */
+    function getPosBadgeClass(pos) {
+      switch (pos) {
+        case '전치사': return 'bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300';
+        case '접속사': return 'bg-violet-100 dark:bg-violet-950/70 text-violet-700 dark:text-violet-300';
+        case '접속부사': return 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300';
+        case '전접 둘다': return 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300';
+        default: return 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+      }
+    }
+
+    function renderControls() {
+      const modeBox = document.getElementById('mode-buttons');
+      modeBox.innerHTML = '';
+      MODES.forEach(m => {
+        const btn = document.createElement('button');
+        const active = state.mode === m;
+        btn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+          active
+            ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-sm'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+        }`;
+        btn.textContent = m;
+        btn.onclick = () => {
+          state.mode = m;
+          renderControls();
+          startQuiz();
+        };
+        modeBox.appendChild(btn);
+      });
+
+      const countBox = document.getElementById('count-buttons');
+      countBox.innerHTML = '';
+      COUNTS.forEach(c => {
+        const btn = document.createElement('button');
+        const active = state.count === c;
+        btn.className = `h-9 px-3 rounded-xl text-xs font-semibold transition-colors ${
+          active
+            ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-sm'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+        }`;
+        btn.textContent = c === '전체' ? '전체' : `${c}문제`;
+        btn.onclick = () => {
+          state.count = c;
+          renderControls();
+          startQuiz();
+        };
+        countBox.appendChild(btn);
+      });
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const isQuiz = tab === 'quiz';
+      document.getElementById('view-quiz').classList.toggle('hidden', !isQuiz);
+      document.getElementById('view-table').classList.toggle('hidden', isQuiz);
+
+      const tabQuiz = document.getElementById('tab-quiz');
+      const tabTable = document.getElementById('tab-table');
+      const activeCls = 'px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm';
+      const inactiveCls = 'px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+
+      tabQuiz.className = isQuiz ? activeCls : inactiveCls;
+      tabTable.className = !isQuiz ? activeCls : inactiveCls;
+
+      if (!isQuiz) {
+        renderTableFilters();
+        renderWordTable();
+      }
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      try { localStorage.setItem('prep_quiz_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem('prep_quiz_theme');
+        if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    }
+
+    // 키보드 단축키 (1~5: 뜻, Q/W/E/R: 품사, Enter/Space: 채점 및 다음 문제)
+    document.addEventListener('keydown', (e) => {
+      if (state.activeTab !== 'quiz') return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (!document.getElementById('quiz-result').classList.contains('hidden')) return;
+
+      const key = e.key.toUpperCase();
+
+      if (!state.isGraded) {
+        if (['1', '2', '3', '4', '5'].includes(e.key)) {
+          e.preventDefault();
+          selectMeaning(parseInt(e.key, 10) - 1);
+        } else if (POS_KEYS.includes(key)) {
+          e.preventDefault();
+          selectPos(POS_LIST[POS_KEYS.indexOf(key)]);
+        } else if (e.key === 'Enter') {
+          if (state.selectedMeaningIdx !== null && state.selectedPos !== null) {
+            e.preventDefault();
+            submitAnswer();
+          }
+        }
+      } else {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          nextQuestion();
+        }
+      }
+    });
+
+    // 초기화
+    window.onload = function () {
+      initTheme();
+      renderControls();
+      startQuiz();
+    };
+  </script>
+</body>
+</html>
